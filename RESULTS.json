@@ -42,6 +42,35 @@
     "prompt_tokens": 512,
     "turns": 3
   },
+  "c6_sustained": [
+    {
+      "context": 4096,
+      "expert_slots_per_layer": 8,
+      "full_512_128_turns": 22,
+      "guard_outcome": "swap",
+      "load_s": 30.51004824973643,
+      "median_decode_tps": 5.651114552506642,
+      "median_first_visible_s": 4.0872402710374445,
+      "median_p95_gap_s": 0.2634029579348862,
+      "median_turn_s": 26.657341583399102,
+      "peak_footprint": 3362147472,
+      "peak_resident": 3018702848,
+      "receipt": "q35-community-release-sustained-01",
+      "session_s": 1817.6090283328667,
+      "sustained_visit_complete": false,
+      "system_max_pressure": 1,
+      "system_peak_swap_growth": 5898240,
+      "temporary_expert_bytes": 18119393280,
+      "turn_counts_by_input_output": {
+        "1024/64": 11,
+        "128/64": 11,
+        "2048/128": 11,
+        "512/128": 22,
+        "64/128": 11
+      },
+      "turns": 66
+    }
+  ],
   "choices": {
     "by_subject": {
       "biology": {
@@ -266,6 +295,7 @@
   "source_receipts_sha256": {
     "q35-choices-originals-h": "fa473e8219c3c36dbea0582ef7492e289b88cae35bbfb25574280e175bae729d",
     "q35-community-release-standard-01": "e51fd196d109fbfa91e43394433c8f3184334f4a4535f11b88f777ab4546f372",
+    "q35-community-release-sustained-01": "a2db2a750f6b3c4a3bb853f959ebd6cb6317a041c2f476401c70e7c59db45478",
     "q35-compare-bf16-one-stream-smoke-h-h": "b98d49fa98fe8690448c31e54789e46808ef98973afbdee71ddb84886c381603",
     "q35-compare-bf16-one-stream-standard-m-h": "ad1f66532176479fffad3b2fd1a2fa8a5b6261b2ffd1b308a178e1b1187066e1",
     "q35-context-audit-l": "353f60f04156e2ea94e93ac016776fa90c9e078bd46fb4208e9f4c310dc71e83",

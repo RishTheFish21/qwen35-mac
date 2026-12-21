@@ -135,7 +135,11 @@ def build(output, launcher, python, base, *, window=None, test=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("base", type=Path, help="Data folder used for ./qwen-mac get")
+    parser.add_argument(
+        "base",
+        type=Path,
+        help="Data folder containing the installed or locally built c6 model",
+    )
     parser.add_argument("--out", type=Path, default=ROOT / APP, help="New .app path")
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT))
@@ -145,7 +149,7 @@ def main():
     catalog, _ = prepare.verified(prepare.KIT)
     prepare.require_file(base / "c6/packed.json", catalog["templates"]["c6"])
     if (base / "c6").is_symlink() or os.path.lexists(base / "c6" / prepare.PENDING):
-        raise ValueError("Finish the C6 conversion first")
+        raise ValueError("Finish installing C6 in a regular model folder first")
     if args.out.resolve().is_relative_to(base) or args.out.resolve().is_relative_to(
         prepare.KIT
     ):

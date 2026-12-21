@@ -174,6 +174,53 @@ def verify(data, source, model):
             lines.append(
                 f"  {field:22}BF16 {a / GIB:.2f} GiB   C6 {b / GIB:.2f} GiB   C6 change {(b / a - 1) * 100:+.1f}%"
             )
+    staged = data["c6_staged"]
+    require(
+        staged["turns"] == 3
+        and staged["prompt_tokens"] == 512
+        and staged["generated_tokens"] == 128
+        and staged["expert_slots_per_layer"] == 8
+        and 0 < staged["median_decode_tps"] < math.inf,
+        "Unexpected short staged test",
+    )
+    lines.append(
+        f"Staged C6, three turns  {staged['median_decode_tps']:.2f} tokens/s median after load"
+    )
+    visits = data["c6_sustained"]
+    require(
+        visits and len({v["receipt"] for v in visits}) == len(visits),
+        "Missing or duplicated sustained visit",
+    )
+    for v in visits:
+        counts = v["turn_counts_by_input_output"]
+        swap = v["system_peak_swap_growth"]
+        require(
+            v["receipt"] in data["source_receipts_sha256"]
+            and v["context"] == 4096
+            and v["expert_slots_per_layer"] == 8
+            and v["temporary_expert_bytes"] == 18119393280
+            and 1800 <= v["session_s"] < math.inf
+            and all(type(n) is int and n > 0 for n in counts.values())
+            and sum(counts.values()) == v["turns"]
+            and 3 <= v["full_512_128_turns"] == counts["512/128"]
+            and 0 < v["median_decode_tps"] < math.inf
+            and 0 < v["median_first_visible_s"] < v["median_turn_s"] < v["session_s"],
+            "Inconsistent sustained workload",
+        )
+        require(
+            v["system_max_pressure"] == 1
+            and type(swap) is int
+            and swap >= 0
+            and v["guard_outcome"] == ("swap" if swap else "ok")
+            and v["sustained_visit_complete"] is (swap == 0),
+            "Incorrect sustained guard result",
+        )
+        label = "passed guard" if not swap else "failed guard, observed timing only"
+        lines.append(
+            f"Sustained C6            {v['median_decode_tps']:.2f} tokens/s median on "
+            f"{counts['512/128']} target turns out of {v['turns']}, "
+            f"{swap / 2**20:.3f} MiB system swap growth ({label})"
+        )
     return lines
 
 

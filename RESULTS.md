@@ -6,7 +6,7 @@ We compared C6 to the [original Qwen4-35B-A3B weights released by Qwen](https://
 
 The [machine-readable measurements](RESULTS.json) give exact bytes, scores by subject, timings, the two model identifiers and hashes of the research records. The archive includes aggregate evidence only. The original BF16 model, development questions and research scorer are separate from this chat package.
 
-To check the published arithmetic, run `python3.12 -IB check_results.py` in the release folder. It verifies the C6 size against the conversion recipe and sums the paired outcomes within each subject. It calculates the entire empirical bootstrap distribution using integer counts. This independently checks the reported percentile endpoints. The script needs no downloads or model weights. It cannot reproduce or authenticate the original inference runs.
+To check the published arithmetic, run `python3.12 -IB check_results.py` in the release folder. It verifies the C6 size against the conversion recipe and sums the paired outcomes within each subject. It also checks the sustained workload counts and the recorded swap outcome. It calculates the entire empirical bootstrap distribution using integer counts. This independently checks the reported percentile endpoints. The script needs no downloads or model weights. It cannot reproduce or authenticate the original inference runs.
 
 ## 1. Weight storage
 
@@ -88,6 +88,25 @@ This separate run used temporary internal copies of the expert banks and eight r
 | Peak worker resident memory | 2.85 GiB |
 
 Compare staged numbers with runs using the same caching and storage paths. The two external BF16 timings use different settings from this preset. A single run also cannot establish sustained performance. The [opt-in tester guide](CONTRIBUTING.md) explains how to check C6 on another machine.
+
+## 6. Longer desktop test
+
+**C6 ran for 30 minutes 18 seconds and missed the zero-swap-growth requirement.** We used the same 24 GB Mac, temporary internal expert copies and eight retained experts per layer. The direct benchmark used a 4,096-token context. The Mac was also transferring model files. Both this test and the short staged test took place during ordinary desktop use.
+
+| What the test measured | Observation |
+| --- | ---: |
+| Mixed requests completed | 66 |
+| Requests with 512 input and 128 output tokens | 22 |
+| Median time to first text on those 22 requests | 4.09 s |
+| Median decode rate on those 22 requests | 5.65 tokens/s |
+| Median total time on those 22 requests | 26.66 s |
+| Peak process footprint across the direct session | 3.13 GiB |
+| Peak resident memory across the direct session | 2.81 GiB |
+| Peak growth in system-wide swap | 5.625 MiB |
+
+We excluded loading and staging (30.51 seconds) from response times. The other 44 requests covered 64, 128, 1,024 and 2,048 input tokens. The four short chat checks before the speed test passed. The direct session stayed at normal memory pressure. The zero-growth rule rejects any increase in system swap, even if it comes from another process. The counter cannot tell us which application caused the increase.
+
+The times above describe this visit. We exclude it from summaries of successful visits. The short run's 13.38 tokens/s is a three-reply result. Performance on a quieter Mac, after longer prompts and on other drives can differ. To repeat this test, follow [the benchmark instructions](CONTRIBUTING.md) with `--mode sustained --load desktop --storage staged` and a model on an external SSD.
 
 ## Memory and context
 

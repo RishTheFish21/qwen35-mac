@@ -41,6 +41,10 @@ class Arithmetic(unittest.TestCase):
         self.assertTrue(any("-5.00, +4.29" in row for row in lines))
         for keys, value in (
             (("text_weight_bytes", "c6"), c6["payload"] - 1),
+            (("c6_staged", "turns"), 2),
+            (("c6_sustained", 0, "sustained_visit_complete"), True),
+            (("c6_sustained", 0, "system_peak_swap_growth"), 0),
+            (("c6_sustained", 0, "full_512_128_turns"), 0),
             (("direct_comparison", "c6", "peak_swap_growth"), 1),
             (("c6_memory", "min_headroom", "small"), 999),
             (("c6_memory", "cache_size_calculations", "1048576", "kv_bytes"), 512),
