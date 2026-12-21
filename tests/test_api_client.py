@@ -149,9 +149,8 @@ class Local(unittest.TestCase):
             root = base / "src"
             (root / "kit/.venv/bin").mkdir(parents=True)
             (root / "kit/.venv/bin/python").symlink_to(sys.executable)
-            server = root / "kit/qwen35-chat"
-            server.write_text("#!/bin/sh\nprintf '%s\\n' \"$@\"\n")
-            server.chmod(0o755)
+            server = root / "session.py"
+            server.write_text("import sys\nprint(*sys.argv[1:], sep=chr(10))\n")
             cli = root / "qwen-mac"
             cli.write_bytes((ROOT / "qwen-mac").read_bytes())
             cli.chmod(0o755)

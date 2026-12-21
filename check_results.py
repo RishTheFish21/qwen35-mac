@@ -137,7 +137,7 @@ def verify(data, source, model):
         )
     lines = [
         f"Text weights in GiB     BF16 {weights['bf16'] / GIB:.2f}   C6 {weights['c6'] / GIB:.2f}   reduction {reduction:.2f}%",
-        f"C6 launch RAM in GiB    small {minimum['small'] / GIB:.3f}   standard {minimum['standard'] / GIB:.3f}",
+        f"C6 suggested RAM in GiB small {minimum['small'] / GIB:.3f}   standard {minimum['standard'] / GIB:.3f}",
         f"C6 chat peaks in GiB    footprint {run['peak_footprint'] / GIB:.2f}   resident {run['peak_resident'] / GIB:.2f}",
         f"Valid choices correct   BF16 {totals['bf16_correct']}/{totals['n']}   C6 {totals['c6_correct']}/{totals['n']}",
         f"Changed choices         {totals['n'] - totals['same_letter']}   gains {totals['c6_gains']}   losses {totals['c6_losses']}   both wrong {totals['different_both_wrong']}",

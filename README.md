@@ -2,7 +2,7 @@
 
 Run **Qwen4-35B-A3B** locally on Apple silicon. Use the model from [Terminal, Python or HTTP](#use-c6-without-the-app), a [Mac app](#mac-app) or [browser chat](#chat). This independent text preview includes the decoder, conversion tools and optional benchmarks. The decoder loads expert weights from storage as needed. It computes all eight selected experts at every layer.
 
-**[Download the Mac runtime](https://github.com/RishTheFish21/qwen35-mac/releases/tag/v0.1.0-preview.1) · [Prebuilt C6 model](https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac) · [Installation](#install)**
+**[Download the Mac runtime](https://github.com/RishTheFish21/qwen35-mac/releases/tag/v0.1.0-preview.2) · [Prebuilt C6 model](https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac) · [Installation](#install)**
 
 Allow **36 GiB free** (about 39 GB in Finder) for the recommended installation. The `prebuilt` command downloads the finished model from Hugging Face. You can skip local conversion.
 
@@ -12,12 +12,16 @@ Allow **36 GiB free** (about 39 GB in Finder) for the recommended installation. 
 
 **Tested on a 24 GB M5 MacBook Air.** A 16 GB Apple silicon Mac is an experimental target. We still need [results from a physical 16 GB Mac](CONTRIBUTING.md). The model can run with less unified memory than its **29.77 GiB** of text weights because it reads selected weights from SSD as it goes.
 
-| Mac | Where to start | Available RAM the launcher checks |
+| Mac | Where to start | Recommended available RAM |
 | --- | --- | ---: |
 | 16 GB · awaiting hardware tests | Small workspace, `--workspace small` | 7.375 GiB |
 | 24 GB · one Mac tested | Automatic selection, standard workspace when possible | 8.125 GiB standard or 7.375 GiB small |
 
-Available RAM here means **free plus file-backed memory** reported by macOS. The launch check includes a reserve for other activity. Both workspaces keep the same model and **16,384-token chat window**. The small workspace processes shorter sections of the prompt at once. If memory is tight, check `./qwen-mac chat "$BASE" --workspace small --plan` before launching.
+**Below 7.375 GiB, chat warns and still tries to start.** Automatic mode selects the small workspace below 8.125 GiB. Both workspaces keep the same model and **16,384-token chat window**. Small processes shorter sections of the prompt at once.
+
+Available RAM means free plus file-backed memory reported by macOS. In one short check, C6 started with 6.73 GiB available on the 24 GB Mac, answered two messages correctly and exited without increased swap. That observation does not establish a minimum.
+
+The Mac app, browser chat and local API show a warning without waiting for confirmation. Replies may slow down. The guard can still stop the model if pressure, process memory or swap growth becomes unsafe. The optional benchmark keeps its stricter launch requirements.
 
 **Measured C6 chat RAM.** Over four completed sessions on 116 development questions, the inference process peaked at **3.25 GiB of memory footprint** and **2.94 GiB resident** with the small workspace. Two other attempts stopped under memory pressure. These peaks exclude some costs, such as the OS file cache, the chat window and other applications. The 16K setting is a capacity limit. The test prompts were shorter.
 
@@ -39,7 +43,7 @@ On one 24 GB M5 MacBook Air, C6 used **71.2% less space for text weights** than 
 
 **C6’s peak process footprint fell 42.4% on the short test and 36.7% on the longer sessions.** Peak resident RAM fell 44.8% on the short test. These memory measures overlap. The 71.2% reduction refers to model storage.
 
-The models chose different letters 98 times. The multiple-choice result cannot establish equal reasoning ability. For each length we timed the first response to the same prompt on the same external SSD with no retained experts. The longer memory measurement covers one BF16 turn and three C6 turns. Timings exclude startup. The original implementation streamed its output projection and did extra checks. Kernels and responses differed. [See the methods and tradeoffs](RESULTS.md). Download the charts for [weight size and accuracy](https://github.com/RishTheFish21/qwen35-mac/releases/download/v0.1.0-preview.1/qwen4-original-vs-c6.png) or [RAM and latency](https://github.com/RishTheFish21/qwen35-mac/releases/download/v0.1.0-preview.1/qwen4-ram-and-latency.png).
+The models chose different letters 98 times. The multiple-choice result cannot establish equal reasoning ability. For each length we timed the first response to the same prompt on the same external SSD with no retained experts. The longer memory measurement covers one BF16 turn and three C6 turns. Timings exclude startup. The original implementation streamed its output projection and did extra checks. Kernels and responses differed. [See the methods and tradeoffs](RESULTS.md). Download the charts for [weight size and accuracy](https://github.com/RishTheFish21/qwen35-mac/releases/download/v0.1.0-preview.2/qwen4-original-vs-c6.png) or [RAM and latency](https://github.com/RishTheFish21/qwen35-mac/releases/download/v0.1.0-preview.2/qwen4-ram-and-latency.png).
 
 Separately, the staged C6 preset reached a median **13.38 tokens/s** and **2.79 s to first text** on three direct 512-input, 128-output replies after loading. This is a different configuration from the comparison above.
 
@@ -60,7 +64,7 @@ C6 keeps Qwen’s original **1,048,576-position configuration**. The [Mac decode
 
 ## Install
 
-Download and extract [qwen35-mac-preview.zip](https://github.com/RishTheFish21/qwen35-mac/releases/download/v0.1.0-preview.1/qwen35-mac-preview.zip), then open Terminal in the extracted `qwen35-mac` folder. You can also use the root of a Git clone. Keep the folder in place after creating its environment. Setup verifies the source and installs dependencies separately from the model download.
+Download and extract [qwen35-mac-preview.zip](https://github.com/RishTheFish21/qwen35-mac/releases/download/v0.1.0-preview.2/qwen35-mac-preview.zip), then open Terminal in the extracted `qwen35-mac` folder. You can also use the root of a Git clone. Keep the folder in place after creating its environment. Setup verifies the source and installs dependencies separately from the model download.
 
 ```sh
 shasum -a 256 -c SHA256SUMS
@@ -136,7 +140,7 @@ curl --noproxy '*' -fsS http://127.0.0.1:8941/v1/chat/completions \
   -d '{"messages":[{"role":"user","content":"What is 17 + 25? Reply with the number only."}],"max_tokens":32,"thinking_tokens":0,"temperature":0}'
 ```
 
-The service implements a **text-only subset of Chat Completions**. Use an optional system message, then alternate user and assistant text, ending with a user message. It accepts `stream: true` for server-sent events, `max_tokens` or `max_completion_tokens`, and temperature zero. Set `thinking_tokens` to zero for a direct answer. Omitting that field on the HTTP API uses the server's reasoning setting. Read the current token limits from `/v1/models`.
+The service implements a **text-only subset of Chat Completions**. Use an optional system message, then alternate user and assistant text, ending with a user message. It accepts `stream: true` for server-sent events, `max_tokens` or `max_completion_tokens`, and temperature zero. Set `thinking_tokens` to zero for a direct answer. Omitting that field on the HTTP API uses the server's reasoning setting. Read the current token limits from `/v1/models`. When a session starts below its memory recommendation, the model entry includes a `memory_warning` string.
 
 Tools, image inputs, sampling, embeddings and the Responses API are outside this interface. Clients that automatically send extra options can receive a 400 error. Only one request runs at a time. Keep JSON requests under 256 KiB and the full conversation and output within 16,384 tokens.
 
@@ -199,7 +203,8 @@ The [conversion guide](kit/CONVERSION.md) lists the exact source revisions and e
 | Prebuilt download stopped | Repeat `./qwen-mac prebuilt "$BASE"` on the same drive. If an existing `c6` folder has different content, use a fresh data folder to preserve your files. |
 | Download for local conversion stopped | Repeat the same `get` command. If a proxy blocks precise range requests, use local snapshots instead. |
 | Interrupted conversion | Keep the source files and the unfinished folder. Repeat the original command, including `--pair` if used. The helper requests a verified resume for matching pending conversions. |
-| No eligible launch | Run `./qwen-mac chat "$BASE" --plan`. Check power, free memory, free disk space and the drive connection. Retry once the blocking condition clears. |
+| Low available memory | Chat continues. Use the small workspace or close unused apps if replies slow down. |
+| No eligible launch | Run `./qwen-mac chat "$BASE" --plan`. Check power, system memory pressure, physical RAM, free disk space and the drive connection. Retry once the blocking condition clears. |
 | Staging unavailable | Add `--storage in-place`. A model already on the internal drive runs in place. |
 | Need to share a result | Use [CONTRIBUTING.md](CONTRIBUTING.md). Share only a reviewed benchmark JSON file. Failure reports are useful too. |
 

@@ -51,7 +51,7 @@ case "$1" in
         exec "$py" -IB prebuilt.py "$@" ;;
     open)
         shift
-        exec kit/qwen35-chat --pick "$@" ;;
+        exec "$py" -IB session.py --pick "$@" ;;
     get|download|build|chat|serve)
         action="$1"
         shift
@@ -63,13 +63,13 @@ case "$1" in
             # A plan does not open a window and rejects service-only flags.
             for option in "$@"; do
                 if [ "$option" = --plan ]; then
-                    exec kit/qwen35-chat --folder "$base/c6" "$@"
+                    exec "$py" -IB session.py --folder "$base/c6" "$@"
                 fi
             done
-            exec kit/qwen35-chat --folder "$base/c6" --no-open "$@"
+            exec "$py" -IB session.py --folder "$base/c6" --no-open "$@"
         fi
         if [ "$action" = chat ]; then
-            exec kit/qwen35-chat --folder "$base/c6" "$@"
+            exec "$py" -IB session.py --folder "$base/c6" "$@"
         fi
         if [ "$action" = get ] || [ "$action" = download ]; then
             case "$action:$*" in

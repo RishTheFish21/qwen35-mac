@@ -110,12 +110,16 @@ The times above describe this visit. We exclude it from summaries of successful 
 
 ## Memory and context
 
-The [chat launcher](kit/qwen_app/plan.py) checks free plus file-backed pages at launch. A separate guard monitors pressure while the model runs. The threshold includes 2.5 GiB above the model process limit. The small workspace reduces prompt processing memory by 768 MiB. Both options allow 16,384 total tokens. The chat process, UI, macOS and filesystem cache all draw on the same physical RAM.
+The [interactive launcher](session.py) treats free plus file-backed memory as a recommendation. The [benchmark](CONTRIBUTING.md) requires that much memory to start. Each recommendation includes 2.5 GiB above the model process limit. The small workspace reduces prompt processing memory by 768 MiB. Both options allow 16,384 total tokens. The chat process, UI, macOS and filesystem cache all draw on the same physical RAM.
 
-| C6 chat workspace | Minimum free plus file-backed memory | Process limit |
+| C6 chat workspace | Recommended free plus file-backed memory | Process limit |
 | --- | ---: | ---: |
 | Small | 7.375 GiB | 4.875 GiB |
 | Standard | 8.125 GiB | 5.625 GiB |
+
+**What happens below the recommendation?** With automatic settings the launcher picks the smaller workspace. If that also falls short, it warns and continues. A real launch on the development Mac reported **6.73 GiB available**. C6 started in 31 seconds, returned 42 for 17 + 25, streamed 84 when asked to double it, then shut down after a minute idle. Pressure stayed normal and swap did not grow. This one short session is a functionality check. It cannot identify the lowest usable RAM or predict how a long conversation will run.
+
+The live guard checks for elevated memory pressure, limits process memory and stops on excessive system swap growth. Power, storage, physical memory and model integrity checks remain in force. The `min_headroom` field in the aggregate data gives the benchmark cutoff and the corresponding chat recommendation.
 
 On the development Mac the small workspace peaked at **3.25 GiB footprint** and **2.94 GiB resident** over four complete chat sessions. The prompts were shorter than 16K. The two memory metrics overlap. Footprint measures what macOS charges to the process. Resident size measures pages in physical RAM. Additional system costs vary with other applications.
 
@@ -130,6 +134,6 @@ Those calculations exclude model weights, recurrent state and scratch buffers. A
 
 ## What still needs testing
 
-- **16 GB hardware.** The small C6 chat workspace checks for at least 7.375 GiB free plus file-backed memory before launch. We still need a physical 16 GB Mac to test this.
+- **16 GB hardware.** The small C6 chat workspace recommends 7.375 GiB of free plus file-backed memory. We still need a physical 16 GB Mac to test this.
 - **Reliability.** On a separate set of 116 development prompts, C6 required six attempts to complete four 29-question chat sessions. We keep interrupted attempts visible and exclude them from answer scores.
 - **Quality with longer inputs.** The chat limit is 16,384 total tokens, including generated text. No million-token interaction or quality claim is supported.

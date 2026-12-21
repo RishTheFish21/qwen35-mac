@@ -32,8 +32,14 @@ def busy():
     return False
 
 
+LOW_MEMORY = b"Warning. Low available memory. "
+
+
 def problem(log):
-    s = log.lower()
+    # A startup advisory is not the reason a later operation failed.
+    s = "\n".join(
+        line for line in log.splitlines() if not line.startswith(LOW_MEMORY.decode())
+    ).lower()
     for code, options in (
         ("busy", ("another nanoquant", "another model")),
         ("power", ("ac power", "low battery", "connect power")),
@@ -118,6 +124,7 @@ def supervise(argv, control, send):
         selectors.DefaultSelector() as selector,
     ):
         announced = False
+        warned = False
         tail = b""
         try:
             selector.register(control, selectors.EVENT_READ)
@@ -135,6 +142,15 @@ def supervise(argv, control, send):
                             return "idle"
                         return problem(tail.decode("utf-8", errors="replace"))
                     tail = (tail + chunk)[-8192:]
+                    if (
+                        not warned
+                        and not announced
+                        and any(
+                            line.startswith(LOW_MEMORY) for line in tail.splitlines()
+                        )
+                    ):
+                        warned = True
+                        send("caution")
                     if not announced and ready in tail.splitlines():
                         announced = True
                         send(f"ready {port}")

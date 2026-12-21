@@ -39,6 +39,8 @@ Add `--computer macbook-air` if applicable. The accepted labels are `macbook-air
 
 The staged setting temporarily writes 16.875 GiB of expert weights per C6 process, once for chat and once for speed. These files are released when each process ends. Choose `--storage in-place` to avoid internal staging writes.
 
+**Why a benchmark can refuse when chat works.** Chat, the Mac app and the local API warn and continue below the suggested free memory. The benchmark requires the full startup reserve to make runs comparable. A small C6 chat check needs 7.375 GiB free plus file-backed memory. A refusal is still a useful result.
+
 Use a new output filename for every run. A memory, pressure, power or storage refusal can end a run with a nonzero exit status. If a JSON file was saved, review and share that failure just like a successful visit. Do not disable the guard. If setup itself failed and no file exists, describe the failed step without including paths or logs.
 
 ## Understanding the original Qwen comparison

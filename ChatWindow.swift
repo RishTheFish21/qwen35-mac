@@ -61,6 +61,7 @@ final class Chat: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigatio
     private var launchTime = Date()
     private var clock: Timer?
     private var published = false
+    private var lowMemory = false
     private let label = NSTextField(labelWithString: "")
     private let detail = NSTextField(wrappingLabelWithString: "")
     private let spinner = NSProgressIndicator()
@@ -170,7 +171,7 @@ final class Chat: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigatio
             "idle": ("Session ended", "After 20 minutes without a request, the model releases its memory. Start a new session when you’re ready."),
             "busy": ("A model is already running", "Wait for the current test or chat to finish, then try again. Only one model can run at a time."),
             "power": ("Connect to power", "Plug in your Mac before starting the local model."),
-            "memory": ("More memory needed", "C6 needs at least 7.375 GiB of free plus file-backed memory to start. Save your work and close unused apps, then try again."),
+            "memory": ("Session stopped for memory safety", "Memory pressure, swap growth or the process limit stopped this session. Close unused apps if needed and try again."),
             "drive": ("Check your storage", "Check the space on the model drive and your Mac. Keep the drive connected until you quit."),
             "model": ("Connect your model drive", "The C6 model folder is unavailable. Reconnect its drive and make sure the model is in its original location."),
             "setup": ("Check the installation", "Keep the source folder and its Python environment in place. If you moved them, rebuild the app from that folder."),
@@ -208,12 +209,14 @@ final class Chat: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigatio
         input = control
         launchTime = Date()
         published = false
+        lowMemory = false
         show("Opening Qwen 35B", "Checking power, storage and available memory…", waiting: true)
         do { try process.run() } catch { child = nil; input = nil; ended("setup"); return }
         clock = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             guard let s = self, !s.published, !s.quitting else { return }
             let elapsed = Int(Date().timeIntervalSince(s.launchTime))
-            s.detail.stringValue = "Loading C6 from disk  ·  \(elapsed) s\nKeep power and your model drive connected."
+            let tip = s.lowMemory ? "Memory is low. Loading anyway. Replies may be slower." : "Keep power and your model drive connected."
+            s.detail.stringValue = "Loading C6 from disk  ·  \(elapsed) s\n\(tip)"
         }
         // Read only the bridge's status vocabulary. The bridge never forwards
         // requests, responses or raw Terminal output to the window.
@@ -237,6 +240,11 @@ final class Chat: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigatio
 
     func receive(_ line: String) {
         if quitting { return }
+        if line == "caution" && !published {
+            lowMemory = true
+            detail.stringValue = "Memory is low. Loading anyway. Replies may be slower."
+            return
+        }
         let parts = line.split(separator: " ")
         if parts.count == 2, parts[0] == "ready", let port = Int(parts[1]),
            (1024...65535).contains(port), !published,
