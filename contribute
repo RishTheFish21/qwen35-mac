@@ -1,0 +1,11 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+set -eu
+umask 077
+root=$(CDPATH='' cd -- "$(dirname "$0")" && pwd -P)
+py="$root/kit/.venv/bin/python"
+if [ ! -x "$py" ]; then py=python3.12; fi
+unset PYTHONPATH PYTHONHOME
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
+exec "$py" -IB "$root/contribute.py" "$@"

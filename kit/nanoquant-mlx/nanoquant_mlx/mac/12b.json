@@ -1,0 +1,38 @@
+{
+  "model": "mlx-community/gemma-4-12B-it-4bit",
+  "revision": "73bcf09092aa277861d5a191b989b666f7f32e8f",
+  "files": {
+    "chat_template.jinja": [
+      17466,
+      "e61bbfe9a31db79ea1e4e557b046f895ad7899d0"
+    ],
+    "config.json": [
+      5415,
+      "d70dc3961e79b7bc4f4aef8eb875d67ebd144527"
+    ],
+    "generation_config.json": [
+      260,
+      "d09dccf1b9aee197ef72a6e88a1ceff74b842ff3"
+    ],
+    "model-00001-of-00002.safetensors": [
+      5351756584,
+      "0d58feed0c98a69c07317b4481aeae5ab2785f12a496ea96ab24c4842808de78"
+    ],
+    "model-00002-of-00002.safetensors": [
+      1389282927,
+      "5b00a1bcb596ce6e827b4cdea6ecf2a0f35bb01306eb87c1ea4b3bcde36c7755"
+    ],
+    "model.safetensors.index.json": [
+      135329,
+      "c50946ccb1c9cbd9c5410164b0e8b7251062ac78"
+    ],
+    "tokenizer.json": [
+      32169626,
+      "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f"
+    ],
+    "tokenizer_config.json": [
+      2719,
+      "5c5c5b11eeb9f94ce14c6a7b058745662ae9f68a"
+    ]
+  }
+}

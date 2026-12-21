@@ -1,0 +1,16 @@
+#!/bin/sh
+# Test only fixed, local Qwen workloads. Never send reports automatically.
+set -eu
+cd "$(dirname "$0")"
+if [ ! -x .venv/bin/python ]; then
+    echo "Set up a Python 3.12 environment in .venv first." >&2
+    exit 1
+fi
+if [ -e .model-volume.json ] || [ -L .model-volume.json ]; then
+    .venv/bin/python -B nanoquant-mlx/nanoquant_mlx/mac/volumes.py
+fi
+export PYTHONPATH="$PWD/nanoquant-mlx:$PWD/evals"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 RAYON_NUM_THREADS=1
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+exec .venv/bin/python -B evals/q35_community.py "$@"

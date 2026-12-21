@@ -1,0 +1,48 @@
+Qwen 35B for Mac
+
+The original code and interface assets in this project are available
+under the Apache License, Version 2.0. See LICENSE. This is an
+independent project. The project name in the web interface reflects
+earlier NanoQuant experiments. The C6 recipe uses affine quantization.
+
+The license decision in this file supersedes the earlier project-license
+status recorded in kit/NOTICES.md. That inventory is preserved as part
+of the verified runtime. Upstream works remain under their own terms.
+
+This source distribution includes no model weights, tokenizers, Python
+runtime, third-party wheels, calibration corpora or recorded conversations.
+
+Prebuilt C6 is distributed separately at
+https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac
+Its model card, LICENSE and NOTICE describe the original work and
+the changes to the weights. The installer verifies the same C6 files
+that the source converter produces.
+
+Model sources downloaded separately
+
+Qwen team, Qwen4-35B-A3B
+https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/c93e56b88723044caa5fb44d752795e41f7a0cc8
+Original BF16 projection values used for local six-bit conversion.
+
+MLX Community, Qwen4-35B-A3B-4bit-text
+https://huggingface.co/mlx-community/Qwen4-35B-A3B-4bit-text/tree/a273992c21ffb7ce7fdfd67c360a6497d5bb364f
+Four-bit conversion supplying the Community reference, retained C6
+weights, configuration and tokenizer files. See kit/CONVERSION.md for
+the transformation and kit/convert/data/catalog.json for file checksums.
+Review upstream license and notice files before redistributing any
+locally produced model. A source release does not distribute the model.
+
+Runtime and fitting
+
+Apple's MLX and other dependencies are installed separately.
+See kit/evals/dependencies.json for the pinned inventory and packaged
+notice paths and kit/evals/q35-mac-hashes.txt for wheel hashes.
+Separate license files were absent from installed distribution metadata
+for the following packages. Their tagged license texts are available at
+
+https://github.com/huggingface/kernels/blob/v0.19.1/LICENSE
+https://github.com/google/sentencepiece/blob/v0.2.3/LICENSE
+https://github.com/huggingface/tokenizers/blob/v0.23.3/LICENSE
+
+Additional training inputs and tools for the optional fitting recipes
+are described in kit/FITTING.md and kit/VARIANTS.md.

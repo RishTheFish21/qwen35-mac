@@ -1,0 +1,38 @@
+{
+  "model": "google/gemma-4-26B-A4B-it",
+  "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+  "files": {
+    "chat_template.jinja": [
+      18683,
+      "4741bf6e4132ba23a5537f9d6e74e9a6d613d7cd"
+    ],
+    "config.json": [
+      3815,
+      "f42adcca257bb0865c506947671e7d0af52ac9c4"
+    ],
+    "generation_config.json": [
+      208,
+      "e605bb4523b1462ea9d9a3810b9e3ecf7ab7b1f6"
+    ],
+    "model-00001-of-00002.safetensors": [
+      49907246508,
+      "1127684971bbca40465435a5cad69d67ad603bf5e61c6dfd5561fae4a3bcfdb3"
+    ],
+    "model-00002-of-00002.safetensors": [
+      1704763408,
+      "aab47033e1e8a492ef8e581efae1cf36478d0433567e7729b3c1728bc8970db7"
+    ],
+    "model.safetensors.index.json": [
+      103196,
+      "889ab10e12aca96c43c9804a041fb1780de1e5ca"
+    ],
+    "tokenizer.json": [
+      32169626,
+      "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f"
+    ],
+    "tokenizer_config.json": [
+      3082,
+      "6068e357379d36f823c377e30efb101fa2c67fe4"
+    ]
+  }
+}

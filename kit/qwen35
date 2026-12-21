@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+if [ -e .model-volume.json ] || [ -L .model-volume.json ]; then
+    .venv/bin/python -B nanoquant-mlx/nanoquant_mlx/mac/volumes.py
+fi
+if [ ! -x .venv/bin/python ]; then
+    echo "Set up the .venv environment described in README.md first." >&2
+    exit 1
+fi
+export PYTHONPATH="$PWD/nanoquant-mlx${PYTHONPATH:+:$PYTHONPATH}"
+exec .venv/bin/python -B -m nanoquant_mlx.qwen4_chat "$@"

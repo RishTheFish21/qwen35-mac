@@ -1,0 +1,774 @@
+{
+  "distributions": [
+    {
+      "accepted_hashes": 2,
+      "checked_files": 9,
+      "declared": {
+        "field": "License-Expression",
+        "text": "MIT"
+      },
+      "name": "annotated-doc",
+      "notices": [
+        {
+          "bytes": 1086,
+          "file": "annotated_doc-0.0.7.dist-info/licenses/LICENSE",
+          "sha256": "fff170779a6acbf65abdb405c087f1cee1786691e4a96a4034517e4a504a0cdf"
+        }
+      ],
+      "version": "0.0.7"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 8,
+      "declared": {
+        "field": "License-Expression",
+        "text": "MIT"
+      },
+      "name": "annotated-types",
+      "notices": [
+        {
+          "bytes": 1083,
+          "file": "annotated_types-0.8.0.dist-info/licenses/LICENSE",
+          "sha256": "fe1049884b1a0d9342901e88e07f32925d24b3121d9972b6a6805fb9824b095d"
+        }
+      ],
+      "version": "0.8.0"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 54,
+      "declared": {
+        "field": "License-Expression",
+        "text": "MIT"
+      },
+      "name": "anyio",
+      "notices": [
+        {
+          "bytes": 1081,
+          "file": "anyio-4.16.0.dist-info/licenses/LICENSE",
+          "sha256": "5361ac9dc58f2ef5fd2e9b09c68297c17f04950909bbc8023bdb82eacf22c2b0"
+        }
+      ],
+      "version": "4.16.0"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 23,
+      "declared": {
+        "field": "License-Expression",
+        "text": "BSD-3-Clause"
+      },
+      "name": "click",
+      "notices": [
+        {
+          "bytes": 1475,
+          "file": "click-8.5.1.dist-info/licenses/LICENSE.txt",
+          "sha256": "9a8ad106a394e853bfe21f42f4e72d592819a22805d991b5f3275029292b658d"
+        }
+      ],
+      "version": "8.5.1"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 77,
+      "declared": {
+        "field": "License-Expression",
+        "text": "MIT"
+      },
+      "name": "filelock",
+      "notices": [
+        {
+          "bytes": 1088,
+          "file": "filelock-4.3.3.dist-info/licenses/LICENSE",
+          "sha256": "608c89d5060ae9921adccf3236695bc654a9946e12323ef6c021dfa04e294d48"
+        }
+      ],
+      "version": "4.3.3"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 63,
+      "declared": {
+        "field": "License-Expression",
+        "text": "BSD-3-Clause"
+      },
+      "name": "fsspec",
+      "notices": [
+        {
+          "bytes": 1513,
+          "file": "fsspec-2026.9.0.dist-info/licenses/LICENSE",
+          "sha256": "2dc35496ce53a7307915c008a844aad53e772b49b34cdd00445067691407ec94"
+        }
+      ],
+      "version": "2026.9.0"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 18,
+      "declared": {
+        "field": "License",
+        "text": "MIT"
+      },
+      "name": "h11",
+      "notices": [
+        {
+          "bytes": 1124,
+          "file": "h11-0.16.0.dist-info/licenses/LICENSE.txt",
+          "sha256": "37db5bb85926db28a427a25867f10b1232003aea1be69ccb851138adb8e6f361"
+        }
+      ],
+      "version": "0.16.0"
+    },
+    {
+      "accepted_hashes": 17,
+      "checked_files": 8,
+      "declared": {
+        "field": "License-Expression",
+        "text": "Apache-2.0"
+      },
+      "name": "hf-xet",
+      "notices": [
+        {
+          "bytes": 11357,
+          "file": "hf_xet-1.8.0.dist-info/licenses/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ],
+      "version": "1.8.0"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 38,
+      "declared": {
+        "field": "License-Expression",
+        "text": "BSD-3-Clause"
+      },
+      "name": "httpcore2",
+      "notices": [
+        {
+          "bytes": 1599,
+          "file": "httpcore2-2.18.0.dist-info/licenses/LICENSE.md",
+          "sha256": "c4df125c807b0613501e943a5c92496dd11d2c16604ce396097a8dde396304d9"
+        }
+      ],
+      "version": "2.18.0"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 38,
+      "declared": {
+        "field": "License-Expression",
+        "text": "BSD-3-Clause"
+      },
+      "name": "httpx2",
+      "notices": [
+        {
+          "bytes": 1589,
+          "file": "httpx2-2.18.0.dist-info/licenses/LICENSE.md",
+          "sha256": "7e7d6dbaf7fe160d39fd6e84fd02c33cab96bcbea34d36998d545bceb4a19c30"
+        }
+      ],
+      "version": "2.18.0"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 181,
+      "declared": {
+        "field": "License",
+        "text": "Apache-2.0"
+      },
+      "name": "huggingface-hub",
+      "notices": [
+        {
+          "bytes": 11357,
+          "file": "huggingface_hub-2.6.0.dist-info/licenses/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ],
+      "version": "2.6.0"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 17,
+      "declared": {
+        "field": "License-Expression",
+        "text": "BSD-3-Clause"
+      },
+      "name": "idna",
+      "notices": [
+        {
+          "bytes": 1541,
+          "file": "idna-3.21.dist-info/licenses/LICENSE.md",
+          "sha256": "1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04"
+        }
+      ],
+      "version": "3.21"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 32,
+      "declared": {
+        "field": "Classifier",
+        "text": "BSD License"
+      },
+      "name": "jinja2",
+      "notices": [
+        {
+          "bytes": 1475,
+          "file": "jinja2-3.1.6.dist-info/licenses/LICENSE.txt",
+          "sha256": "3b49dcee4105eb37bac10faf1be260408fe85d252b8e9df2e0979fc1e094437b"
+        }
+      ],
+      "version": "3.1.6"
+    },
+    {
+      "accepted_hashes": 53,
+      "checked_files": 57,
+      "declared": {
+        "field": "License",
+        "text": "Apache-2.0"
+      },
+      "name": "kernels",
+      "notices": [],
+      "version": "0.19.1"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 75,
+      "declared": {
+        "field": "Classifier",
+        "text": "MIT License"
+      },
+      "name": "markdown-it-py",
+      "notices": [
+        {
+          "bytes": 1078,
+          "file": "markdown_it_py-4.3.0.dist-info/licenses/LICENSE",
+          "sha256": "4a2260d6e2cd0f5a151a1e86dbfe7d3ed552b1e2beabf9941c1ba5c49cbce484"
+        },
+        {
+          "bytes": 1073,
+          "file": "markdown_it_py-4.3.0.dist-info/licenses/LICENSE.markdown-it",
+          "sha256": "792c48c5a849a15fdf9e37e8bcf9e6d1dd13b32b46c642a748a0a46a9919d473"
+        }
+      ],
+      "version": "4.3.0"
+    },
+    {
+      "accepted_hashes": 151,
+      "checked_files": 12,
+      "declared": {
+        "field": "License-Expression",
+        "text": "BSD-3-Clause"
+      },
+      "name": "markupsafe",
+      "notices": [
+        {
+          "bytes": 1475,
+          "file": "markupsafe-3.0.4.dist-info/licenses/LICENSE.txt",
+          "sha256": "489a8e1108509ed98a37bb983e11e0f7e1d31f0bd8f99a79c8448e7ff37d07ea"
+        }
+      ],
+      "version": "3.0.4"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 12,
+      "declared": {
+        "field": "Classifier",
+        "text": "MIT License"
+      },
+      "name": "mdurl",
+      "notices": [
+        {
+          "bytes": 2338,
+          "file": "mdurl-0.1.2.dist-info/LICENSE",
+          "sha256": "7c605df6e28667a9603118e98274f64a49ce3eed0d26fccce9534a345e0ef955"
+        }
+      ],
+      "version": "0.1.2"
+    },
+    {
+      "accepted_hashes": 71,
+      "checked_files": 50,
+      "declared": {
+        "field": "License",
+        "text": "MIT"
+      },
+      "name": "mlx",
+      "notices": [
+        {
+          "bytes": 1066,
+          "file": "mlx-0.32.5.dist-info/licenses/LICENSE",
+          "sha256": "ccfab7ccb2ea306f71531c8ca77bb55507606cd90768b1e32b8b52ab5b48cf01"
+        }
+      ],
+      "version": "0.32.5"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 216,
+      "declared": {
+        "field": "License-Expression",
+        "text": "MIT"
+      },
+      "name": "mlx-lm",
+      "notices": [
+        {
+          "bytes": 1066,
+          "file": "mlx_lm-0.32.2.dist-info/licenses/LICENSE",
+          "sha256": "ccfab7ccb2ea306f71531c8ca77bb55507606cd90768b1e32b8b52ab5b48cf01"
+        }
+      ],
+      "version": "0.32.2"
+    },
+    {
+      "accepted_hashes": 4,
+      "checked_files": 419,
+      "declared": {
+        "field": "License",
+        "text": "MIT"
+      },
+      "name": "mlx-metal",
+      "notices": [
+        {
+          "bytes": 1066,
+          "file": "mlx_metal-0.32.5.dist-info/licenses/LICENSE",
+          "sha256": "ccfab7ccb2ea306f71531c8ca77bb55507606cd90768b1e32b8b52ab5b48cf01"
+        }
+      ],
+      "version": "0.32.5"
+    },
+    {
+      "accepted_hashes": 66,
+      "checked_files": 924,
+      "declared": {
+        "field": "License-Expression",
+        "text": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
+      },
+      "name": "numpy",
+      "notices": [
+        {
+          "bytes": 45818,
+          "file": "numpy-2.5.5.dist-info/licenses/LICENSE.txt",
+          "sha256": "853f260937a63b0db91c5c9ea99a5c3bbe82e88834ada124a7415502403d1600"
+        },
+        {
+          "bytes": 1018,
+          "file": "numpy-2.5.5.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt",
+          "sha256": "fbc539f47d0cf83bc61378080fb873d5c14630126cacbfe754035c3926daa5ec"
+        },
+        {
+          "bytes": 690,
+          "file": "numpy-2.5.5.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING",
+          "sha256": "3f2c1ffa76383a55ae0aac01c9737cd70050dff63e1f026694fbe9d662573c98"
+        },
+        {
+          "bytes": 20785,
+          "file": "numpy-2.5.5.dist-info/licenses/numpy/_core/src/highway/LICENSE",
+          "sha256": "e340270d4f64384569a91d546acb5b094d69ce47f0c015db77abb74dc6f815af"
+        },
+        {
+          "bytes": 1414,
+          "file": "numpy-2.5.5.dist-info/licenses/numpy/_core/src/multiarray/dragon4_LICENSE.txt",
+          "sha256": "f7b14309e5f54e5022b26448eefd419988ada2aec01d3c1162d84a0ea8f21f2c"
+        },
+        {
+          "bytes": 1514,
+          "file": "numpy-2.5.5.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md",
+          "sha256": "211e7d737d6179a08f791ebb0a99897ce7cd2457410c542876d125576edfe910"
+        },
+        {
+          "bytes": 1543,
+          "file": "numpy-2.5.5.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE",
+          "sha256": "c17011467b4fe6e20fbfbeda4df09e58c2bca5480a063e55735a4000a379aad9"
+        },
+        {
+          "bytes": 1498,
+          "file": "numpy-2.5.5.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md",
+          "sha256": "a85ca13fdf90160b64a0698215868c13b74d835ad0a4e2ba44713b8c5058a056"
+        },
+        {
+          "bytes": 2266,
+          "file": "numpy-2.5.5.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt",
+          "sha256": "a14cc25e10d40a3aa705b7de2fb764a6535d8ee9b2db4e1724900585457dfd55"
+        },
+        {
+          "bytes": 1593,
+          "file": "numpy-2.5.5.dist-info/licenses/numpy/ma/LICENSE",
+          "sha256": "05f3b88351988ecfad10abe92c0c50e5875c6452d5009a0084cc291551ffcca6"
+        },
+        {
+          "bytes": 3511,
+          "file": "numpy-2.5.5.dist-info/licenses/numpy/random/LICENSE.md",
+          "sha256": "103166b62b80443afb9eb3488e052ea06be0cff566b908f199e561fde49af19f"
+        },
+        {
+          "bytes": 2745,
+          "file": "numpy-2.5.5.dist-info/licenses/numpy/random/src/distributions/LICENSE.md",
+          "sha256": "469778be8f33d54e1bcaab28c281cc472916d2d273f835e55bc487d30503face"
+        },
+        {
+          "bytes": 2926,
+          "file": "numpy-2.5.5.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md",
+          "sha256": "0e111337b25494a773106695f0e799f642b8567aaacca4f116a74a8177179156"
+        },
+        {
+          "bytes": 1154,
+          "file": "numpy-2.5.5.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md",
+          "sha256": "e7d4f4fb20358f314210a892ae17351e04993813646f697ec387385ca2a36918"
+        },
+        {
+          "bytes": 1509,
+          "file": "numpy-2.5.5.dist-info/licenses/numpy/random/src/philox/LICENSE.md",
+          "sha256": "6f5828a57223d4cc7f8ea505a2623e7b978b242752c1515e355f46ba2cec1800"
+        },
+        {
+          "bytes": 1226,
+          "file": "numpy-2.5.5.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md",
+          "sha256": "9d4098846018319cd68e228ee6220361787f73bccbf00237a85e4fc9621b998f"
+        },
+        {
+          "bytes": 332,
+          "file": "numpy-2.5.5.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md",
+          "sha256": "268b0ca06759d31ea3ca68dd35f20e877916e927b1c2a835e4592a3c4354b1f9"
+        }
+      ],
+      "version": "2.5.5"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 30,
+      "declared": {
+        "field": "License-Expression",
+        "text": "Apache-2.0 OR BSD-2-Clause"
+      },
+      "name": "packaging",
+      "notices": [
+        {
+          "bytes": 197,
+          "file": "packaging-26.4.dist-info/licenses/LICENSE",
+          "sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48"
+        },
+        {
+          "bytes": 10174,
+          "file": "packaging-26.4.dist-info/licenses/LICENSE.APACHE",
+          "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+        },
+        {
+          "bytes": 1344,
+          "file": "packaging-26.4.dist-info/licenses/LICENSE.BSD",
+          "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5"
+        }
+      ],
+      "version": "26.4"
+    },
+    {
+      "accepted_hashes": 8,
+      "checked_files": 64,
+      "declared": {
+        "field": "License",
+        "text": "3-Clause BSD License"
+      },
+      "name": "protobuf",
+      "notices": [
+        {
+          "bytes": 1732,
+          "file": "protobuf-7.36.2.dist-info/LICENSE",
+          "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+        }
+      ],
+      "version": "7.36.2"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 113,
+      "declared": {
+        "field": "License-Expression",
+        "text": "MIT"
+      },
+      "name": "pydantic",
+      "notices": [
+        {
+          "bytes": 1129,
+          "file": "pydantic-2.14.4.dist-info/licenses/LICENSE",
+          "sha256": "a9e186f3ca16b5eef84318e7a701721351a00cb7b8ae3a4394b67b49e3529ef3"
+        }
+      ],
+      "version": "2.14.4"
+    },
+    {
+      "accepted_hashes": 140,
+      "checked_files": 12,
+      "declared": {
+        "field": "License-Expression",
+        "text": "MIT"
+      },
+      "name": "pydantic-core",
+      "notices": [
+        {
+          "bytes": 1080,
+          "file": "pydantic_core-2.50.5.dist-info/licenses/LICENSE",
+          "sha256": "2afdd30d54b4d62b6f488a6bcc1546e84ec5061f13f4209c03d012348783795a"
+        }
+      ],
+      "version": "2.50.5"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 350,
+      "declared": {
+        "field": "License-Expression",
+        "text": "BSD-2-Clause"
+      },
+      "name": "pygments",
+      "notices": [
+        {
+          "bytes": 11048,
+          "file": "pygments-2.21.0.dist-info/licenses/AUTHORS",
+          "sha256": "71a83872ad82f57be692cf827e048e2cd51d45169cfa1ea3f28706d97a872c0f"
+        },
+        {
+          "bytes": 1331,
+          "file": "pygments-2.21.0.dist-info/licenses/LICENSE",
+          "sha256": "a9d66f1d526df02e29dce73436d34e56e8632f46c275bbdffc70569e882f9f17"
+        }
+      ],
+      "version": "2.21.0"
+    },
+    {
+      "accepted_hashes": 75,
+      "checked_files": 25,
+      "declared": {
+        "field": "License",
+        "text": "MIT"
+      },
+      "name": "pyyaml",
+      "notices": [
+        {
+          "bytes": 1101,
+          "file": "pyyaml-6.0.4.dist-info/licenses/LICENSE",
+          "sha256": "8d3928f9dc4490fd635707cb88eb26bd764102a7282954307d3e5167a577e8a4"
+        }
+      ],
+      "version": "6.0.4"
+    },
+    {
+      "accepted_hashes": 114,
+      "checked_files": 11,
+      "declared": {
+        "field": "License-Expression",
+        "text": "Apache-2.0 AND CNRI-Python"
+      },
+      "name": "regex",
+      "notices": [
+        {
+          "bytes": 11584,
+          "file": "regex-2026.12.2.dist-info/licenses/LICENSE.txt",
+          "sha256": "bff55ef4cdcc8c14ce259f8e8ab60e264418440d6335f4dc138273fbd506144d"
+        }
+      ],
+      "version": "2026.12.2"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 106,
+      "declared": {
+        "field": "License",
+        "text": "MIT"
+      },
+      "name": "rich",
+      "notices": [
+        {
+          "bytes": 1056,
+          "file": "rich-15.0.0.dist-info/licenses/LICENSE",
+          "sha256": "deed7c17a4318158190a3ea239cc879a5a50271cebb98ae7025f48fbe58dca15"
+        }
+      ],
+      "version": "15.0.0"
+    },
+    {
+      "accepted_hashes": 17,
+      "checked_files": 16,
+      "declared": {
+        "field": "Classifier",
+        "text": "Apache Software License"
+      },
+      "name": "safetensors",
+      "notices": [
+        {
+          "bytes": 11357,
+          "file": "safetensors-0.8.0.dist-info/licenses/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ],
+      "version": "0.8.0"
+    },
+    {
+      "accepted_hashes": 41,
+      "checked_files": 17,
+      "declared": {
+        "field": "License-Expression",
+        "text": "Apache-2.0"
+      },
+      "name": "sentencepiece",
+      "notices": [],
+      "version": "0.2.3"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 14,
+      "declared": {
+        "field": "License",
+        "text": "ISC License"
+      },
+      "name": "shellingham",
+      "notices": [
+        {
+          "bytes": 751,
+          "file": "shellingham-1.5.4.dist-info/LICENSE",
+          "sha256": "f388fd38cad13112c1dc0f669bbe80e7f84541edbafb72f3030d2ca7642c3c9d"
+        }
+      ],
+      "version": "1.5.4"
+    },
+    {
+      "accepted_hashes": 24,
+      "checked_files": 32,
+      "declared": {
+        "field": "Classifier",
+        "text": "Apache Software License"
+      },
+      "name": "tokenizers",
+      "notices": [],
+      "version": "0.23.3"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 18,
+      "declared": {
+        "field": "License-Expression",
+        "text": "MIT"
+      },
+      "name": "tomlkit",
+      "notices": [
+        {
+          "bytes": 1062,
+          "file": "tomlkit-0.15.3.dist-info/licenses/LICENSE",
+          "sha256": "f2f9b460ba719da6626add264d3782f275a4ff7aab677beda08b330911e23adb"
+        }
+      ],
+      "version": "0.15.3"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 40,
+      "declared": {
+        "field": "License",
+        "text": "MPL-2.0 AND MIT"
+      },
+      "name": "tqdm",
+      "notices": [
+        {
+          "bytes": 1985,
+          "file": "tqdm-4.70.1.dist-info/licenses/LICENCE",
+          "sha256": "fcff87c3a47ce8028a8512aa182d4fcf0ad1c90544ee75cf9b343684cac194de"
+        }
+      ],
+      "version": "4.70.1"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 2987,
+      "declared": {
+        "field": "License",
+        "text": "Apache 2.0 License"
+      },
+      "name": "transformers",
+      "notices": [
+        {
+          "bytes": 11418,
+          "file": "transformers-5.26.0.dist-info/licenses/LICENSE",
+          "sha256": "77fd4710def9ec3c0f6225800e0235f15a425abd4a8b03559127fcd782612049"
+        }
+      ],
+      "version": "5.26.0"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 12,
+      "declared": {
+        "field": "License-Expression",
+        "text": "MIT"
+      },
+      "name": "truststore",
+      "notices": [
+        {
+          "bytes": 1086,
+          "file": "truststore-0.10.5.dist-info/licenses/LICENSE",
+          "sha256": "33be7b7e8fa4fd19b1760e1a8ed8a668bdab852c91b692dd41424bcb725a9fca"
+        }
+      ],
+      "version": "0.10.5"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 44,
+      "declared": {
+        "field": "License-Expression",
+        "text": "MIT"
+      },
+      "name": "typer",
+      "notices": [
+        {
+          "bytes": 1086,
+          "file": "typer-0.29.3.dist-info/licenses/LICENSE",
+          "sha256": "58992cebcf8dfb6e40c4e2112ed12126c243666dca3912a3d78b7ecac4859d49"
+        }
+      ],
+      "version": "0.29.3"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 6,
+      "declared": {
+        "field": "License-Expression",
+        "text": "PSF-2.0"
+      },
+      "name": "typing-extensions",
+      "notices": [
+        {
+          "bytes": 13936,
+          "file": "typing_extensions-4.16.0.dist-info/licenses/LICENSE",
+          "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf"
+        }
+      ],
+      "version": "4.16.0"
+    },
+    {
+      "accepted_hashes": 2,
+      "checked_files": 10,
+      "declared": {
+        "field": "License-Expression",
+        "text": "MIT"
+      },
+      "name": "typing-inspection",
+      "notices": [
+        {
+          "bytes": 1090,
+          "file": "typing_inspection-0.4.5.dist-info/licenses/LICENSE",
+          "sha256": "804b59b25f2c31bd278f9202a19ae49a3945aa2664387e2d0a128c7cacc61ec3"
+        }
+      ],
+      "version": "0.4.5"
+    }
+  ],
+  "format": "qwen35-dependency-record-v1",
+  "lock_sha256": "1652da9720d3aea4bd9b93961170086cd2c7cbda677194dbc8c9ccb1daa37ba6",
+  "missing_notice_file": [
+    "kernels",
+    "sentencepiece",
+    "tokenizers"
+  ],
+  "scope": "One Apple silicon Python 3.12 installation. A dependency inventory, without a licensing conclusion. No model or executable dependencies included in the source archive."
+}

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>NanoQuant · Local chat</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/chat.js"></script>
+</head>
+<body>
+<svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M20 13v5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h6M16 6l3 3M10 11 19 2a1 1 0 0 1 1 0l2 2a1 1 0 0 1 0 1l-9 9-4 1z"/></symbol>
+  <symbol id="panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10 0 6-6-6-6M14 3l-4 18"/></symbol>
+  <symbol id="write" viewBox="0 0 24 24"><path d="M3 21l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16zm12-16 4 4M3 21h16"/></symbol>
+  <symbol id="reason" viewBox="0 0 24 24"><path d="M8 15c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7M8 18h8m-7 3h6M10 9l2 2 2-2m-2 2v4"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16a2 2 0 0 1-2-2V6a3 3 0 0 1 3-3h8a2 2 0 0 1 2 2"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+<header class="bar">
+  <div class="brand"><img src="/mark.svg" width="30" height="30" alt="">NanoQuant</div>
+  <span class="slash"></span><span class="bar-label">Local chat</span>
+  <div class="bar-buttons">
+    <button id="new-chat" class="small"><svg><use href="#reset"/></svg>New chat</button>
+    <button id="inspector" class="icon-btn" aria-label="Toggle model details" title="Model details" aria-expanded="true" aria-controls="details"><svg><use href="#panel"/></svg></button>
+  </div>
+</header>
+<div class="workspace">
+  <main>
+    <div class="scroll" id="scroller">
+      <section class="welcome" id="welcome">
+        <div class="landscape" aria-hidden="true"><svg id="wave" viewBox="0 0 346 100"></svg></div>
+        <h1>What are we solving?</h1>
+        <p>Ask a question or try one of these prompts.</p>
+        <div class="ideas" aria-label="Example prompts">
+          <button data-prompt="Write a Python function that merges overlapping time intervals. Explain the edge cases and include three tests."><svg><use href="#code"/></svg>Write code</button>
+          <button data-prompt="A cyclist rides 15 km at 12 km/h, then 15 km at 18 km/h. What is the average speed for the whole trip? Explain why."><svg><use href="#reason"/></svg>Solve a problem</button>
+          <button data-prompt="Draft a warm note congratulating a friend on moving into their first apartment. Keep it under 100 words."><svg><use href="#write"/></svg>Draft a note</button>
+        </div>
+      </section>
+      <div class="messages" id="messages" aria-label="Conversation"></div>
+    </div>
+    <footer>
+      <div id="error" role="alert" hidden></div>
+      <form id="composer">
+        <label class="sr-only" for="prompt">Message the local model</label>
+        <textarea id="prompt" autofocus rows="1" maxlength="65536" spellcheck="true" placeholder="Message local model…" required></textarea>
+        <div class="form-bar">
+          <span class="status"><i id="signal"></i><span id="model-label">Connecting…</span></span>
+          <span id="activity" role="status"></span>
+          <button type="button" id="think" aria-pressed="false" aria-label="Think longer" hidden><svg aria-hidden="true"><use href="#reason"/></svg><span>Think</span></button>
+          <button type="submit" id="submit" aria-label="Send message" title="Send message" disabled><svg><use href="#send"/></svg></button>
+        </div>
+      </form>
+      <div class="privacy"><svg><use href="#lock"/></svg>Runs on this Mac. No chat history saved to disk.</div>
+    </footer>
+  </main>
+  <button class="shade" id="shade" aria-label="Hide details" hidden></button>
+  <aside id="details" aria-label="Model details">
+    <div class="aside-head"><h2>Model details</h2><button id="close-details" class="icon-btn" aria-label="Close details"><svg><use href="#close"/></svg></button></div>
+    <section>
+      <h3 id="model">Local model</h3>
+      <p id="profile">Loading local checkpoint</p>
+      <dl>
+        <div><dt>Weights</dt><dd id="weights">—</dd></div>
+        <div id="retained-row" hidden><dt>Weights in RAM</dt><dd id="retained">—</dd></div>
+        <div><dt>KV cache</dt><dd id="kv">—</dd></div>
+        <div><dt>Draft tokens</dt><dd id="depth">—</dd></div>
+      </dl>
+      <p class="caution" id="stream-note" hidden></p>
+    </section>
+    <section>
+      <h4>Context usage</h4>
+      <div id="context-track" role="meter" aria-label="Context used" aria-valuemin="0" aria-valuenow="0"></div>
+      <div class="caption"><span id="used">0 tokens</span><span id="available"></span></div>
+    </section>
+    <section>
+      <h4>Last response</h4>
+      <dl>
+        <div><dt>First token</dt><dd id="latency">—</dd></div>
+        <div><dt>Decode speed</dt><dd id="rate">—</dd></div>
+        <div><dt>Reply tokens</dt><dd id="generated">—</dd></div>
+        <div id="thought-row" hidden><dt>Reasoning tokens</dt><dd id="thought-count">—</dd></div>
+        <div><dt>Reused tokens</dt><dd id="cached">—</dd></div>
+        <div><dt>Peak MLX memory</dt><dd id="peak">—</dd></div>
+        <div id="reads-row" hidden><dt>Weight reads</dt><dd id="reads">—</dd></div>
+      </dl>
+    </section>
+    <p class="aside-note">Peak memory covers model allocations reported by MLX. Other apps and macOS use additional memory.</p>
+  </aside>
+</div>
+</body>
+</html>

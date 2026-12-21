@@ -1,0 +1,84 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+set -eu
+umask 077
+root=$(CDPATH='' cd -- "$(dirname "$0")" && pwd -P)
+cd "$root"
+unset PYTHONPATH PYTHONHOME
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+export HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_IMPLICIT_TOKEN=1
+usage() {
+    cat <<'HELP'
+Qwen 35B for Mac
+  ./qwen-mac plan                         Check the code and show storage costs
+  ./qwen-mac setup                        Install pinned dependencies in kit/.venv
+  ./qwen-mac prebuilt DATA_FOLDER         Download the finished C6 model, about 29.8 GiB
+  ./qwen-mac get DATA_FOLDER [--pair]      Download inputs and build C6, optionally Community too
+  ./qwen-mac download DATA_FOLDER          Fetch inputs only
+  ./qwen-mac build DATA_FOLDER [--pair]    Convert offline or resume a matching conversion
+  ./qwen-mac chat DATA_FOLDER [--plan]     Start local C6 chat or check available memory
+  ./qwen-mac serve DATA_FOLDER [--port N]  Start the loopback API without opening a window
+  ./qwen-mac ask [--port N] [TEXT]         Send text or stdin to the running local model
+  ./qwen-mac open                          Choose an existing model folder with Finder
+  ./contribute --preview                  See the optional test report fields
+Use an existing absolute data directory outside this checkout. Only setup, prebuilt, get and download contact external servers.
+HELP
+}
+case "${1:-help}" in
+    help|-h|--help) usage; exit 0 ;;
+    plan) exec python3.12 -IB prepare.py plan ;;
+    ask) shift; exec python3.12 -IB qwen_client.py "$@" ;;
+    setup)
+        [ "$#" -eq 1 ] || { usage; exit 2; }
+        [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = arm64 ] || { echo "Use an Apple silicon Mac with a native arm64 shell." >&2; exit 1; }
+        python3.12 -IB -c 'import platform,sys;sys.exit(0 if sys.version_info[:2]==(3,12) and platform.machine()=="arm64" else "Install native arm64 Python 3.12 first.")'
+        python3.12 -IB prepare.py plan
+        [ ! -L kit/.venv ] || { echo "Use a local virtual environment." >&2; exit 1; }
+        if [ ! -x kit/.venv/bin/python ]; then
+            python3.12 -IB -m venv kit/.venv
+        fi
+        kit/.venv/bin/python -IB -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r kit/evals/q35-mac-hashes.txt
+        kit/.venv/bin/python -IB -m pip check
+        kit/.venv/bin/python -IB kit/evals/q35_dependency_audit.py
+        echo "Setup complete. See README.md before downloading model inputs."
+        exit 0 ;;
+esac
+py="$root/kit/.venv/bin/python"
+[ -x "$py" ] || { echo "Run ./qwen-mac setup first." >&2; exit 1; }
+case "$1" in
+    prebuilt)
+        shift
+        exec "$py" -IB prebuilt.py "$@" ;;
+    open)
+        shift
+        exec kit/qwen35-chat --pick "$@" ;;
+    get|download|build|chat|serve)
+        action="$1"
+        shift
+        case "${1:-}" in
+            /*) base="$1"; shift ;;
+            *) echo "Choose an existing absolute data folder. See ./qwen-mac help." >&2; exit 2 ;;
+        esac
+        if [ "$action" = serve ]; then
+            # A plan does not open a window and rejects service-only flags.
+            for option in "$@"; do
+                if [ "$option" = --plan ]; then
+                    exec kit/qwen35-chat --folder "$base/c6" "$@"
+                fi
+            done
+            exec kit/qwen35-chat --folder "$base/c6" --no-open "$@"
+        fi
+        if [ "$action" = chat ]; then
+            exec kit/qwen35-chat --folder "$base/c6" "$@"
+        fi
+        if [ "$action" = get ] || [ "$action" = download ]; then
+            case "$action:$*" in
+                get:|get:--pair|download:) ;;
+                *) usage; exit 2 ;;
+            esac
+            "$py" -IB prepare.py download --base "$base"
+            if [ "$action" = download ]; then exit 0; fi
+        fi
+        exec "$py" -IB prepare.py build --base "$base" "$@" ;;
+    *) usage; exit 2 ;;
+esac

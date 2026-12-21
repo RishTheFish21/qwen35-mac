@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH='' cd -- "$(dirname "$0")" && pwd -P)
+if [ ! -x "$root/.venv/bin/python" ]; then
+    echo "Set up the native Python environment from README.md first." >&2
+    exit 1
+fi
+exec "$root/.venv/bin/python" -IB "$root/variants/cli.py" "$@"

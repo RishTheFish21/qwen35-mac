@@ -1,0 +1,16 @@
+#!/bin/sh
+# One local text document, one Qwen session, independent questions.
+set -eu
+cd "$(dirname "$0")"
+if [ ! -x .venv/bin/python ]; then
+    echo "Set up the local Python environment first." >&2
+    exit 1
+fi
+if [ -e .model-volume.json ] || [ -L .model-volume.json ]; then
+    .venv/bin/python -B nanoquant-mlx/nanoquant_mlx/mac/volumes.py
+fi
+export PYTHONPATH="$PWD/nanoquant-mlx:$PWD/evals"
+export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
+export VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+exec .venv/bin/python -Bu evals/q35_reader.py "$@"
