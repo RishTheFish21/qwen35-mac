@@ -1,6 +1,16 @@
 # Qwen 35B for Mac
 
-Run **Qwen4-35B-A3B** locally on a **24 GB M5 MacBook Air**. C6 cuts the text weights from **103.41 GiB to 29.77 GiB** and loads the experts it needs from SSD.
+**Qwen4-35B-A3B on an M5 MacBook Air with 24 GB total RAM** · **13.38 tokens/s** median over three replies with expert caching and internal SSD staging.
+
+| What to expect | Measured on this Mac |
+| --- | --- |
+| Total unified memory | **24 GB** tested · 16 GB Macs still need testing |
+| Peak RAM used by the model process | **3.25 GiB** across four completed chat sessions |
+| Recommended available RAM | **7.375 GiB** for the small workspace · chat warns and still tries to start below this |
+| Short test after loading | **13.38 tokens/s** · **2.79 s** to first text · medians over 3 replies |
+| 30-minute test during file transfers | **5.65 tokens/s** median over 22 comparable replies |
+
+Both speed tests used 512 input and 128 output tokens per measured reply. The longer run missed the zero-swap-growth target. Two other chat sessions stopped under memory pressure. [See the measured results](RESULTS.md).
 
 ## C6 compared with original Qwen4
 
@@ -12,8 +22,6 @@ Run **Qwen4-35B-A3B** locally on a **24 GB M5 MacBook Air**. C6 cuts the text we
 | MMLU-Pro development subset · multiple choice | 141/280 | 140/280 | 1 fewer correct |
 
 The 14.5× comparison timed one reply per model after loading from the same external SSD, with expert caching off. The BF16 implementation ran extra checks.
-
-With expert caching and internal SSD staging, C6 reached **13.38 tokens/s** and **2.79 seconds to first text** in a separate test (medians over three replies, 512 tokens in and 128 out). [See the measured results](RESULTS.md).
 
 **Full technical write-up coming soon, including methodology, testing and limitations.**
 
