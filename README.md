@@ -1,10 +1,25 @@
 # Qwen 35B for Mac
 
-Run **Qwen4-35B-A3B** locally on Apple silicon. Use the model from [Terminal, Python or HTTP](#use-c6-without-the-app), a [Mac app](#mac-app) or [browser chat](#chat). This independent text preview includes the decoder, conversion tools and optional benchmarks. The decoder loads expert weights from storage as needed. It computes all eight selected experts at every layer.
+Run **Qwen4-35B-A3B** locally on a **24 GB M5 MacBook Air**. C6 cuts the text weights from **103.41 GiB to 29.77 GiB** and loads the experts it needs from SSD.
+
+## C6 compared with original Qwen4
+
+| On the same Mac | [Original Qwen4 BF16](https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/c93e56b88723044caa5fb44d752795e41f7a0cc8) | C6 | Change |
+| --- | ---: | ---: | ---: |
+| Text weights on disk | 103.41 GiB | 29.77 GiB | **71.2% smaller** |
+| Peak process memory · 64 tokens in, 16 out | 4.04 GiB | 2.33 GiB | **42.4% lower** |
+| Decode rate · 512 tokens in, 128 out | 0.182 tokens/s | 2.637 tokens/s | **14.5×** |
+| MMLU-Pro development subset · multiple choice | 141/280 | 140/280 | 1 fewer correct |
+
+The 14.5× comparison timed one reply per model after loading from the same external SSD, with expert caching off. The BF16 implementation ran extra checks.
+
+With expert caching and internal SSD staging, C6 reached **13.38 tokens/s** and **2.79 seconds to first text** in a separate test (medians over three replies, 512 tokens in and 128 out). [See the measured results](RESULTS.md).
+
+**Full technical write-up coming soon, including methodology, testing and limitations.**
 
 **[Download the Mac runtime](https://github.com/RishTheFish21/qwen35-mac/releases/tag/v0.1.0-preview.2) · [Prebuilt C6 model](https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac) · [Installation](#install)**
 
-Allow **36 GiB free** (about 39 GB in Finder) for the recommended installation. The `prebuilt` command downloads the finished model from Hugging Face. You can skip local conversion.
+Allow **36 GiB of free disk space**. The installer downloads the finished text model. Use it from Terminal, Python, HTTP, browser chat or the optional Mac app.
 
 [RAM requirements](#ram-requirements) · [Context](#why-chat-uses-16k-context) · [Local API](#use-c6-without-the-app) · [Mac app](#mac-app) · [Browser chat](#chat) · [Original Qwen vs C6](RESULTS.md) · [Contribute a test](CONTRIBUTING.md) · [Model sources](NOTICE)
 
@@ -23,33 +38,7 @@ Available RAM means free plus file-backed memory reported by macOS. In one short
 
 The Mac app, browser chat and local API show a warning without waiting for confirmation. Replies may slow down. The guard can still stop the model if pressure, process memory or swap growth becomes unsafe. The optional benchmark keeps its stricter launch requirements.
 
-**Measured C6 chat RAM.** Over four completed sessions on 116 development questions, the inference process peaked at **3.25 GiB of memory footprint** and **2.94 GiB resident** with the small workspace. Two other attempts stopped under memory pressure. These peaks exclude some costs, such as the OS file cache, the chat window and other applications. The 16K setting is a capacity limit. The test prompts were shorter.
-
-## C6 compared with original Qwen4
-
-On one 24 GB M5 MacBook Air, C6 used **71.2% less space for text weights** than [Qwen's original BF16 checkpoint](https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/c93e56b88723044caa5fb44d752795e41f7a0cc8). The measurements below cover the same text components, including the large lookup tables.
-
-| Measurement | Original Qwen4 BF16 | C6 |
-| --- | ---: | ---: |
-| Text weights on disk | 103.41 GiB | 29.77 GiB |
-| Correct on 280 MMLU-Pro development questions | 141 | 140 |
-| Time for one 64-input, 16-output response | 152.06 s | 19.25 s |
-| Decode rate, 64 in and 16 out | 0.158 tokens/s | 2.159 tokens/s |
-| Peak RAM · footprint, short test | 4.04 GiB | 2.33 GiB |
-| Peak RAM · resident, short test | 4.10 GiB | 2.26 GiB |
-| Time for a 512-input, 128-output response | 778.49 s | 68.62 s |
-| Decode rate, 512 in and 128 out | 0.182 tokens/s | 2.637 tokens/s |
-| Peak RAM · footprint, longer test sessions | 4.12 GiB | 2.61 GiB |
-
-**C6’s peak process footprint fell 42.4% on the short test and 36.7% on the longer sessions.** Peak resident RAM fell 44.8% on the short test. These memory measures overlap. The 71.2% reduction refers to model storage.
-
-The models chose different letters 98 times. The multiple-choice result cannot establish equal reasoning ability. For each length we timed the first response to the same prompt on the same external SSD with no retained experts. The longer memory measurement covers one BF16 turn and three C6 turns. Timings exclude startup. The original implementation streamed its output projection and did extra checks. Kernels and responses differed. [See the methods and tradeoffs](RESULTS.md). Download the charts for [weight size and accuracy](https://github.com/RishTheFish21/qwen35-mac/releases/download/v0.1.0-preview.2/qwen4-original-vs-c6.png) or [RAM and latency](https://github.com/RishTheFish21/qwen35-mac/releases/download/v0.1.0-preview.2/qwen4-ram-and-latency.png).
-
-Separately, the staged C6 preset reached a median **13.38 tokens/s** and **2.79 s to first text** on three direct 512-input, 128-output replies after loading. This is a different configuration from the comparison above.
-
-**Longer desktop test.** While the Mac was also transferring model files, C6 answered 66 mixed requests in 30 minutes 18 seconds. On the 22 requests with 512 input and 128 output tokens, the medians were **5.65 tokens/s** and **4.09 s to first text**. Memory pressure stayed normal. System-wide swap grew by 5.625 MiB, so the run failed the zero-growth check. [See the test conditions and what counts as a pass](RESULTS.md#6-longer-desktop-test).
-
-### Why chat uses 16K context
+## Why chat uses 16K context
 
 C6 keeps Qwen’s original **1,048,576-position configuration**. The [Mac decoder](kit/nanoquant-mlx/nanoquant_mlx/qwen4_chat.py) limits each chat to **16,384 tokens total**, including history, reasoning and replies. At the model’s full length, the current attention cache would need **20 GiB** for keys and values alone. [See the cache calculation](RESULTS.md#memory-and-context).
 
