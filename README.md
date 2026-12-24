@@ -1,47 +1,51 @@
-# Qwen 35B for Mac
+# Qwen4-35B-A3B C6 for Mac
 
-**Qwen4-35B-A3B on an M5 MacBook Air with 24 GB total RAM** · **13.38 tokens/s** median over three replies with expert caching and internal SSD staging.
+**[Download the Mac runtime](https://github.com/RishTheFish21/qwen35-mac/releases/tag/v0.1.0-preview.3) · [Prebuilt C6 model](https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac) · [Installation](#install)**
 
-| What to expect | Measured on this Mac |
-| --- | --- |
-| Total unified memory | **24 GB** tested · 16 GB Macs still need testing |
-| Peak RAM used by the model process | **3.25 GiB** across four completed chat sessions |
-| Recommended available RAM | **7.375 GiB** for the small workspace · chat warns and still tries to start below this |
-| Short test after loading | **13.38 tokens/s** · **2.79 s** to first text · medians over 3 replies |
-| 30-minute test during file transfers | **5.65 tokens/s** median over 22 comparable replies |
+Our SSD streaming runtime ran **103.41 GiB of original Qwen4 weights** on an M5 MacBook Air. The model process peaked at **4.12 GiB**, but a 128-token reply took nearly 13 minutes.
 
-Both speed tests used 512 input and 128 output tokens per measured reply. The longer run missed the zero-swap-growth target. Two other chat sessions stopped under memory pressure. [See the measured results](RESULTS.md).
+With **C6 compression**, the same prompt took **69 seconds** for 128 tokens on the same external SSD. The model process peaked at **2.61 GiB**.
 
-## C6 compared with original Qwen4
+[![Original Qwen4 BF16 vs C6 on the same external SSD. A 128-token reply took 12 min 58 s vs 1 min 09 s. See the full comparison below.](./c6-results.png)](RESULTS.md)
 
-| On the same Mac | [Original Qwen4 BF16](https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/c93e56b88723044caa5fb44d752795e41f7a0cc8) | C6 | Change |
-| --- | ---: | ---: | ---: |
-| Text weights on disk | 103.41 GiB | 29.77 GiB | **71.2% smaller** |
-| Peak process memory · 64 tokens in, 16 out | 4.04 GiB | 2.33 GiB | **42.4% lower** |
-| Decode rate · 512 tokens in, 128 out | 0.182 tokens/s | 2.637 tokens/s | **14.5×** |
-| MMLU-Pro development subset · multiple choice | 50.36% | 50.00% | **99.3% of original score** |
+**Why the speed changed.** Streaming lets the Mac keep most weights on disk, but generating each token can require reading some of those weights again. C6 shrank the text weights from 103.41 GiB to **29.77 GiB**. On this prompt the runtime requested **80.4% less weight data** and decoded **14.5× faster**. C6 retained **99.3% of the original score** on our MMLU-Pro development subset.
 
-The 14.5× comparison timed one reply per model after loading from the same external SSD, with expert caching off. The BF16 implementation ran extra checks.
+**For everyday chat**, we recommend **7.375 GiB of available RAM** for the small workspace. C6 reached **13.38 tokens/s** in a separate short test with expert caching and internal SSD staging. We did not run original Qwen4 with that cache.
 
-<details>
-<summary>Both streaming tests and the MMLU-Pro comparison</summary>
-
-| Prompt → output | Original BF16 decode | C6 decode | Original turn | C6 turn |
-| --- | ---: | ---: | ---: | ---: |
-| 64 → 16 tokens | 0.158 tokens/s | 2.159 tokens/s | 152.06 s | 19.25 s |
-| 512 → 128 tokens | 0.182 tokens/s | 2.637 tokens/s | 778.49 s | 68.62 s |
-
-Turn times exclude startup. The MMLU-Pro development subset had 280 questions. Original Qwen answered 141 correctly and C6 answered 140 correctly. They chose different answers on 98 questions. The retained score is a ratio of these two totals. [See the full measurements](RESULTS.md).
-
-</details>
+[Full results](RESULTS.md) · [Contribute a Mac benchmark](CONTRIBUTING.md)
 
 ## How C6 works
 
 We combined **mixed-precision quantization, SSD streaming, and intelligent expert caching** to run Qwen4-35B-A3B on memory-constrained Apple silicon. We retained 4-bit precision for routed experts and lookup tables while rebuilding eight sensitive component families at 6-bit precision from the original BF16 weights to preserve accuracy. Our custom MLX and Metal runtime streams weights from SSD on demand and caches recently used experts in unified memory.
 
-**Full technical write-up coming soon, including methodology, testing and limitations.**
+<details>
+<summary>Original Qwen4 vs C6 — measurements and test conditions</summary>
 
-**[Download the Mac runtime](https://github.com/RishTheFish21/qwen35-mac/releases/tag/v0.1.0-preview.3) · [Prebuilt C6 model](https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac) · [Installation](#install)**
+| M5 MacBook Air | [Original Qwen4 BF16](https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/c93e56b88723044caa5fb44d752795e41f7a0cc8) | C6 |
+| --- | ---: | ---: |
+| Text weights | 103.41 GiB | 29.77 GiB |
+| Peak process footprint during the session | 4.12 GiB | 2.61 GiB |
+| Logical weight reads per timed reply | 400.42 GiB | 78.40 GiB |
+| Decode speed | 0.182 tokens/s | 2.637 tokens/s |
+| First visible text | 82.03 s | 20.46 s |
+| Total reply time | 778.49 s | 68.62 s |
+| MMLU-Pro subset accuracy | 50.36% | 50.00% |
+
+**External SSD comparison.** We timed one reply per model after startup with 512 input tokens, 128 output tokens and no retained experts. The outputs differed. The BF16 runner streamed its output projection and ran extra checks. C6 kept its smaller output projection in memory and used different kernels. The speedup describes these two implementations on one prompt.
+
+**Shorter prompt.** With 64 input and 16 output tokens, reply time fell from 152.06 s to 19.25 s and decode speed rose from 0.158 tokens/s to 2.159 tokens/s. Peak process memory fell from 4.04 GiB to 2.33 GiB, a 42.4% reduction.
+
+**Memory and reads.** Both sessions completed with normal memory pressure and no additional swap. The peaks cover each worker’s full session, including verification. The sessions differed in length. A process footprint excludes some system costs such as the OS file cache and cannot establish the minimum RAM needed. Logical reads count weight bytes the runtime requested, including repeat reads that the file cache could serve.
+
+**Cached C6 performance.** The short test used three replies with the expert weights staged on the internal SSD and eight experts cached per layer in unified memory. After loading, median decode speed was **13.38 tokens/s** and median time to first text was **2.79 seconds**. In a separate 30-minute session during file transfers, the median was **5.65 tokens/s** across 22 comparable replies. Both tests used 512 input and 128 output tokens. The longer session missed the zero-growth target for system swap by 5.625 MiB.
+
+**Interactive chat.** The C6 process peaked at **3.25 GiB** across four completed chat sessions. macOS and its file cache use additional memory. Two other sessions stopped under memory pressure.
+
+**Accuracy.** On 280 previously reviewed MMLU-Pro questions, original Qwen answered 141 correctly and C6 answered 140 correctly. They chose different answers on 98 questions. C6 scored 0.36 percentage points below the original, with a paired 95% interval from −5.00 to +4.29 points. The score ratio measures performance on this subset only. Long-form reasoning and coding remain open questions.
+
+</details>
+
+A full technical write-up covering the methods, testing and limitations is coming soon.
 
 Allow **36 GiB of free disk space**. The installer downloads the finished text model. Use it from Terminal, Python, HTTP, browser chat or the optional Mac app.
 
