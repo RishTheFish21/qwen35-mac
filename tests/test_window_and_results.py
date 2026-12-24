@@ -62,6 +62,35 @@ class Arithmetic(unittest.TestCase):
 
 
 class Desktop(unittest.TestCase):
+    def test_folder_override_is_only_data(self):
+        launcher = ROOT / "qwen-mac"
+        config = {
+            "launcher": str(launcher),
+            "python": sys.executable,
+            "sha256": hashlib.sha256(launcher.read_bytes()).hexdigest(),
+            "base": "/unmounted drive",
+        }
+        self.assertIsNone(host.model_command(config, None))
+        with tempfile.TemporaryDirectory(prefix="new location ") as temp:
+            base = Path(temp)
+            folder = base / "c6"
+            folder.mkdir()
+            self.assertIsNone(host.model_command(config, str(folder)))
+            (folder / "packed.json").touch()
+            (folder / "session.py").write_text("raise SystemExit(1)")
+            for pick in (base, folder):
+                cmd = host.model_command(config, str(pick))
+                self.assertEqual(cmd[2], str(ROOT / "session.py"))
+                self.assertEqual(cmd[cmd.index("--folder") + 1], str(folder))
+                self.assertIn("--no-open", cmd)
+            with self.assertRaises(ValueError):
+                host.model_command(config | {"sha256": "0" * 64}, str(folder))
+            (base / "alias").symlink_to(folder)
+            self.assertIsNone(host.model_command(config, str(base / "alias")))
+            (folder / "packed.json").unlink()
+            (folder / "packed.json").symlink_to(launcher)
+            self.assertIsNone(host.model_command(config, str(base)))
+
     def test_launcher_is_pinned_and_paths_are_single_arguments(self):
         launcher = ROOT / "qwen-mac"
         config = {

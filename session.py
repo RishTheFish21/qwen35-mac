@@ -25,13 +25,20 @@ SLOTS = 8
 CONTEXT = 16384
 
 
+def desktop():
+    return os.environ.get("QWEN_DESKTOP_CHAT") == "1"
+
+
 def interactive(row, state):
     """Keep the actual measurement, reporting only its reserve shortfall as advisory."""
     available = state["headroom"]
     if type(available) is not int or not 0 <= available <= state["ram"]:
         raise ValueError("Invalid memory reading")
     target = row["min_headroom"]
-    blocked = [reason for reason in row["blocked"] if reason != "memory headroom"]
+    advisory = {"memory headroom"}
+    if desktop():
+        advisory.add("connect power")
+    blocked = [reason for reason in row["blocked"] if reason not in advisory]
     warnings = []
     if available < target:
         warnings.append(
@@ -67,6 +74,18 @@ def select(rows, state, storage, workspace, thinking):
 
 def inspect(folder, options):
     name, root, shape = plan.available(folder.expanduser())
+    if desktop():
+        import prebuilt
+
+        if name != "c6":
+            raise ValueError("Choose a C6 model folder")
+        # The planner already checks the pinned manifest and weight sizes.
+        # Check the small support files before loading a user-selected folder.
+        files = prebuilt.inventory()
+        for key in prebuilt.SUPPORT:
+            path = root / key
+            if path.is_symlink() or not path.is_file() or path.stat().st_size != files[key][0]:
+                raise ValueError(f"Missing or incomplete model file {key}")
     state = start.conditions()
     rows = plan.layouts(name, shape, root, state)
     result = select(
@@ -112,7 +131,7 @@ def allocation(folder, shape, result, options):
         any(quote[k] != row[k] for k in quote)
         or quote["limit"] > min(active_budget.GUARD, host["ram"] * 7 // 10)
         or host["pressure"] != 1
-        or not host["powered"]
+        or (not desktop() and not host["powered"])
     ):
         raise ValueError("Unexpected resource plan or unsafe machine state")
     report = {
@@ -174,17 +193,16 @@ def display(result):
 
 def guarded_command(row, folder, options):
     # This is an interactive run, not a scored visit. The guard enforces actual
-    # footprint, pressure, swap growth, AC, exclusive use and disk reserves.
+    # footprint, pressure, swap growth, exclusive use and disk reserves.
     return [
         sys.executable,
         "-B",
-        "-m",
-        "nanoquant_mlx.mac.guard",
+        *([str(ROOT / "desktop_guard.py")] if desktop() else ["-m", "nanoquant_mlx.mac.guard"]),
         "--name",
         f"q35-chat-{os.getpid()}",
         "--gib",
         str(row["limit"] / GIB),
-        "--require-ac",
+        "--desktop-battery" if desktop() else "--require-ac",
         "--swap-mib",
         "192",
         "--quiet",
@@ -339,7 +357,7 @@ def main(argv, *, raw_plan=False):
     )
     for key in ("NQ_LIMIT_BYTES", "NQ_RUN_DIR", "PYTHONHOME"):
         env.pop(key, None)
-    print("Keep power and the model drive connected. Control-C stops chat.", flush=True)
+    print("Keep the model drive connected. Control-C stops chat.", flush=True)
     os.chdir(ROOT)
     os.execve(sys.executable, guarded_command(row, folder, options), env)
 

@@ -35,6 +35,26 @@ class Transfer(unittest.TestCase):
         self.enterContext(contextlib.redirect_stdout(io.StringIO()))
         self.enterContext(patch.object(p, "RESERVE", 0))
 
+    def test_root_config_is_used_once_and_installed_under_c6(self):
+        hub = Mock()
+        paths = []
+
+        def download(**kwargs):
+            paths.append(kwargs["filename"])
+            path = kwargs["local_dir"] / kwargs["filename"]
+            path.write_bytes(self.contents[path.name])
+            return str(path)
+
+        hub.hf_hub_download.side_effect = download
+        self.contents["config.json"] = b"config"
+        self.files["config.json"] = (6, hashlib.sha256(b"config").hexdigest())
+        with patch.dict(sys.modules, huggingface_hub=hub):
+            p.install(self.base, self.files)
+            p.install(self.base, self.files)
+        self.assertEqual(paths, ["c6/weights.bin", "c6/packed.json", "config.json"])
+        self.assertEqual((self.final / "config.json").read_bytes(), b"config")
+        self.assertFalse((self.stage / "config.json").exists())
+
     def get(self, folder, name, replace):
         self.calls.append((name, replace))
         target = folder / "c6" / name

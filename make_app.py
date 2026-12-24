@@ -69,7 +69,7 @@ def build(output, launcher, python, base, *, window=None, test=False):
             "CFBundleName": "Qwen 35B",
             "CFBundlePackageType": "APPL",
             "CFBundleShortVersionString": "0.1",
-            "CFBundleVersion": "1",
+            "CFBundleVersion": "3",
             "LSMinimumSystemVersion": "14.0",
             "NSHighResolutionCapable": True,
             "NSPrincipalClass": "NSApplication",
@@ -156,7 +156,7 @@ def main():
         raise ValueError("Keep the app outside the model and kit directories")
     target = build(args.out, ROOT / "qwen-mac", prepare.KIT / ".venv/bin/python", base)
     print(f"Built {target}")
-    print("Open the app in Finder. Keep the installation and data folders in place.")
+    print("Keep the installation in place. Use File → Choose Model Folder to move between C6 copies.")
 
 
 if __name__ == "__main__":

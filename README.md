@@ -19,13 +19,25 @@ Both speed tests used 512 input and 128 output tokens per measured reply. The lo
 | Text weights on disk | 103.41 GiB | 29.77 GiB | **71.2% smaller** |
 | Peak process memory · 64 tokens in, 16 out | 4.04 GiB | 2.33 GiB | **42.4% lower** |
 | Decode rate · 512 tokens in, 128 out | 0.182 tokens/s | 2.637 tokens/s | **14.5×** |
-| MMLU-Pro development subset · multiple choice | 141/280 | 140/280 | 1 fewer correct |
+| MMLU-Pro development subset · multiple choice | 50.36% | 50.00% | **99.3% of original score** |
 
 The 14.5× comparison timed one reply per model after loading from the same external SSD, with expert caching off. The BF16 implementation ran extra checks.
 
+<details>
+<summary>Both streaming tests and the MMLU-Pro comparison</summary>
+
+| Prompt → output | Original BF16 decode | C6 decode | Original turn | C6 turn |
+| --- | ---: | ---: | ---: | ---: |
+| 64 → 16 tokens | 0.158 tokens/s | 2.159 tokens/s | 152.06 s | 19.25 s |
+| 512 → 128 tokens | 0.182 tokens/s | 2.637 tokens/s | 778.49 s | 68.62 s |
+
+Turn times exclude startup. The MMLU-Pro development subset had 280 questions. Original Qwen answered 141 correctly and C6 answered 140 correctly. They chose different answers on 98 questions. The retained score is a ratio of these two totals. [See the full measurements](RESULTS.md).
+
+</details>
+
 **Full technical write-up coming soon, including methodology, testing and limitations.**
 
-**[Download the Mac runtime](https://github.com/RishTheFish21/qwen35-mac/releases/tag/v0.1.0-preview.2) · [Prebuilt C6 model](https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac) · [Installation](#install)**
+**[Download the Mac runtime](https://github.com/RishTheFish21/qwen35-mac/releases/tag/v0.1.0-preview.3) · [Prebuilt C6 model](https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac) · [Installation](#install)**
 
 Allow **36 GiB of free disk space**. The installer downloads the finished text model. Use it from Terminal, Python, HTTP, browser chat or the optional Mac app.
 
@@ -54,14 +66,14 @@ C6 keeps Qwen’s original **1,048,576-position configuration**. The [Mac decode
 
 ## Before downloading
 
-- Use a native Apple silicon terminal, macOS, **Python 3.12 arm64** with pip and AC power. Check with `python3.12 -c "import platform; print(platform.machine())"`. Expect `arm64`. The install uses pinned binary wheels. If pip reports no compatible distribution, check the Python version, chip and macOS version.
+- Use a native Apple silicon terminal, macOS, **Python 3.12 arm64** with pip. The Mac app works on battery. Plug in for Terminal chat, the local server and benchmarks. Check with `python3.12 -c "import platform; print(platform.machine())"`. Expect `arm64`. The install uses pinned binary wheels. If pip reports no compatible distribution, check the Python version, chip and macOS version.
 - The default build, **C6**, uses public four-bit expert banks and a four-bit lookup. It rebuilds eight other projection families with six-bit weights from original BF16 values. All inference is local. The archive contains **no model weights**.
 - The [prebuilt package](https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac) includes **29.8 GiB** of model files. Keep the model on a fast SSD. The installer checks for enough room to finish plus a 4 GiB reserve. You can disconnect from the internet after setup and download. Keep the model drive connected during use.
 - The faster staged mode can temporarily copy 16.875 GiB from an external model drive to the Mac. It requires another 64 GiB to remain free internally. If staging is unavailable, use in-place reads with no such copy. They can be considerably slower.
 
 ## Install
 
-Download and extract [qwen35-mac-preview.zip](https://github.com/RishTheFish21/qwen35-mac/releases/download/v0.1.0-preview.2/qwen35-mac-preview.zip), then open Terminal in the extracted `qwen35-mac` folder. You can also use the root of a Git clone. Keep the folder in place after creating its environment. Setup verifies the source and installs dependencies separately from the model download.
+Download and extract [qwen35-mac-preview.zip](https://github.com/RishTheFish21/qwen35-mac/releases/download/v0.1.0-preview.3/qwen35-mac-preview.zip), then open Terminal in the extracted `qwen35-mac` folder. You can also use the root of a Git clone. Keep the folder in place after creating its environment. Setup verifies the source and installs dependencies separately from the model download.
 
 ```sh
 shasum -a 256 -c SHA256SUMS
@@ -76,7 +88,7 @@ BASE="$HOME/QwenMacModels"
 mkdir -p "$BASE"
 ```
 
-Read the [model and dependency notices](NOTICE). Download **only the finished C6 files** and check whether the model fits. This works without a Hugging Face account. The download is pinned to [this exact model revision](https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac/tree/3204b8bbfb63561e8125527c732f1809c01e592e/c6) and checks every file against a SHA-256 digest from the source kit.
+Read the [model and dependency notices](NOTICE). Download **only the finished C6 files** and check whether the model fits. This works without a Hugging Face account. The download is pinned to [this exact model revision](https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac/tree/5126d6b880c724564fc5375ea3a14b0acc0f7392/c6) and checks every file against a SHA-256 digest from the source kit.
 
 ```sh
 ./qwen-mac prebuilt "$BASE"
@@ -152,9 +164,11 @@ python3.12 -IB make_app.py "$BASE"
 open "Qwen 35B.app"
 ```
 
-The app starts C6 with the small 16K workspace in a private WebKit window. It runs the same guarded local service as browser chat. Keep the model drive and power connected. Quit with Command-Q to release the model. The service also shuts down after 20 idle minutes. Copy anything you want to keep before quitting or leaving it idle.
+The app starts C6 with the small 16K workspace in a private WebKit window. It runs the same guarded local service as browser chat. Keep the model drive connected. On battery, the title bar warns about faster battery drain. Unplugging power won’t stop the session. Quit with Command-Q to release the model. The service also shuts down after 20 idle minutes. Copy anything you want to keep before quitting or leaving it idle.
 
-You can move the app to Applications. Keep the source folder, Python environment and model folder in their original locations. If you extracted the runtime inside the model folder, choose an app output path outside that folder with `--out "$HOME/Qwen 35B.app"`. The app is signed locally and contains your installation paths. Share the source ZIP instead of your personal app. To rebuild without replacing an existing app, use `--out "Qwen 35B New.app"`.
+If you move C6 or your SSD is disconnected, click **Choose Model Folder…** or press **Command-O**. Select the folder containing `packed.json` or its parent containing `c6`. The app remembers the location after chat opens successfully. Selecting a new folder during chat ends that session. To keep the existing chat, cancel the picker.
+
+You can move the app to Applications. Keep the source folder and Python environment in their original locations. If you extracted the runtime inside the model folder, choose an app output path outside that folder with `--out "$HOME/Qwen 35B.app"`. The app is signed locally and contains your installation paths. Share the source ZIP instead of your personal app. To rebuild without replacing an existing app, use `--out "Qwen 35B New.app"`.
 
 ## Chat
 

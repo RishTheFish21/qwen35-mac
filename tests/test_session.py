@@ -6,6 +6,7 @@ import io
 import os
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,6 +47,21 @@ def choose(available, storage="auto", workspace="auto", **changes):
 
 
 class Admission(unittest.TestCase):
+    @patch.dict(os.environ, QWEN_DESKTOP_CHAT="1")
+    def test_battery_is_advisory_only_for_the_window(self):
+        result, original = choose(6 * GIB, powered=False)
+        self.assertTrue(result["warnings"][0].startswith(session.WARNING))
+        self.assertTrue(all("connect power" in r["blocked"] for r in original))
+        self.assertIsNone(session.plan.choose(original, "auto", "auto", 2048))
+        self.assertIsNone(choose(SMALL, powered=False, pressure=2)[0]["selected"])
+        opts = session.start.parameters(["--folder", "/models/c6", "--no-open"])
+        cmd = session.guarded_command(result["selected"], Path("/models/c6"), opts)
+        self.assertIn("--desktop-battery", cmd)
+        self.assertIn(str(ROOT / "desktop_guard.py"), cmd)
+        self.assertTrue((ROOT / "desktop_guard.py").is_file())
+        self.assertNotIn("--require-ac", cmd)
+        self.assertEqual(cmd[cmd.index("--swap-mib") + 1], "192")
+
     def test_exact_boundaries_and_strict_benchmark(self):
         for free, kind, advisory in (
             (STANDARD, "standard", False),

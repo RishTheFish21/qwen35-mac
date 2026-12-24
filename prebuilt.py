@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prepare
 
 REPO = "RishTheFish/Qwen4-35B-A3B-C6-Mac"
-REVISION = "3204b8bbfb63561e8125527c732f1809c01e592e"
+REVISION = "5126d6b880c724564fc5375ea3a14b0acc0f7392"
 RESERVE = 4 << 30
 IDENTITY = "5973d19e8daf6ca267eb385600b9caf2fd23eb4d75a1dfcf1da0ef2b8a4db7b8"
 SUPPORT = {
@@ -68,10 +68,13 @@ def matches(path, entry):
 def download(folder, name, replace):
     from huggingface_hub import hf_hub_download
 
-    return Path(
+    # The Hub uses the root configuration for model download statistics.
+    # Install that same verified file into the runtime's nested layout.
+    remote = name if name == "config.json" else "c6/" + name
+    result = Path(
         hf_hub_download(
             repo_id=REPO,
-            filename="c6/" + name,
+            filename=remote,
             revision=REVISION,
             local_dir=folder,
             cache_dir=folder / ".cache" / "hub",
@@ -80,6 +83,11 @@ def download(folder, name, replace):
             endpoint="https://huggingface.co",
         )
     )
+    if result != folder / remote or result.is_symlink() or not result.is_file():
+        raise ValueError("Unexpected Hub download path")
+    if name == "config.json":
+        return result.replace(folder / "c6" / name)
+    return result
 
 
 def private_stage(stage):

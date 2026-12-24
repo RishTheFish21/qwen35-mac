@@ -50,7 +50,8 @@ def problem(log):
         ),
         (
             "model",
-            ("modellab", "model folder", "model directory", "bundle", "no such file"),
+            ("modellab", "model folder", "model directory", "bundle", "no such file",
+             "model file", "unrecognized model", "directory of the finished model"),
         ),
         ("port", ("cannot open local port", "address already in use")),
         ("setup", ("no module named", "complete the setup", "virtual environment")),
@@ -80,6 +81,30 @@ def command(config):
     return [str(launcher), "--no-open"]
 
 
+def model_command(config, selection):
+    default = command(config)
+    if selection is None:
+        if config["base"] and not (Path(config["base"]) / "c6/packed.json").is_file():
+            return None
+        return default
+    # A picked location supplies data only. Always run the installed session.
+    folder = Path(selection)
+    if not folder.is_absolute() or folder.is_symlink() or not folder.is_dir():
+        return None
+    if not (folder / "packed.json").is_file():
+        folder = folder / "c6"
+    manifest = folder / "packed.json"
+    if folder.is_symlink() or manifest.is_symlink() or not manifest.is_file():
+        return None
+    runtime = Path(config["launcher"]).parent
+    if config["base"] is None:
+        runtime = runtime / "release/qwen35-mac"
+    return [
+        config["python"], "-IB", str(runtime / "session.py"), "--folder",
+        str(folder), "--workspace", "small", "--no-open",
+    ]
+
+
 def end_session(proc):
     # Only this process group belongs to the window. The normal guard owns
     # the worker in a separate session and performs its own teardown.
@@ -101,7 +126,8 @@ def supervise(argv, control, send):
         port = sock.getsockname()[1]
     ready = f"Open http://127.0.0.1:{port}  ·  Qwen4 35B  ·  Ctrl+C to stop".encode()
     env = dict(
-        os.environ, PYTHONUNBUFFERED="1", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1"
+        os.environ, PYTHONUNBUFFERED="1", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
+        QWEN_DESKTOP_CHAT="1",
     )
     for k in (
         "PYTHONPATH",
@@ -165,15 +191,11 @@ def say(message):
 def main():
     os.umask(0o077)
     cfg = json.loads(Path(__file__).with_name("Host.json").read_bytes())
-    argv = command(cfg)
+    argv = model_command(cfg, sys.argv[1] if len(sys.argv) == 2 else None)
+    if argv is None:
+        return "model"
     if busy():
         return "busy"
-    if cfg["base"] and not (Path(cfg["base"]) / "c6/packed.json").is_file():
-        return "model"
-    if "AC Power" not in subprocess.check_output(
-        ["/usr/bin/pmset", "-g", "batt"], text=True, timeout=10
-    ):
-        return "power"
     return supervise(argv, sys.stdin.buffer, say)
 
 

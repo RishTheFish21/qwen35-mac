@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A local window for the existing chat service. No model code runs in this process.
 import AppKit
+import IOKit.ps
 import WebKit
 
 let jade = NSColor(srgbRed: 0.09, green: 0.295, blue: 0.24, alpha: 1)
@@ -62,6 +63,10 @@ final class Chat: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigatio
     private var clock: Timer?
     private var published = false
     private var lowMemory = false
+    private var folder: String?
+    private var switching = false
+    private let folderKey = "C6Folder:" + Bundle.main.bundlePath
+    private let choose = NSButton()
     private let label = NSTextField(labelWithString: "")
     private let detail = NSTextField(wrappingLabelWithString: "")
     private let spinner = NSProgressIndicator()
@@ -77,7 +82,11 @@ final class Chat: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigatio
         window.isRestorable = false
         window.delegate = self
         window.title = "Qwen 35B"
-        window.subtitle = "C6  ·  On this Mac"
+        folder = UserDefaults.standard.string(forKey: folderKey)
+        updatePower()
+        Timer.scheduledTimer(withTimeInterval: 8, repeats: true) { [weak self] _ in
+            self?.updatePower()
+        }
         window.minSize = NSSize(width: 620, height: 500)
         window.setFrameAutosaveName("Qwen35Window")
         window.center()
@@ -100,11 +109,18 @@ final class Chat: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigatio
         action.contentTintColor = jade
         action.target = self
         action.action = #selector(start)
+        choose.title = "Choose Model Folder…"
+        choose.bezelStyle = .rounded
+        choose.controlSize = .large
+        choose.target = self
+        choose.action = #selector(chooseFolder)
+        let buttons = NSStackView(views: [action, choose])
+        buttons.spacing = 8
         status.orientation = .vertical
         status.alignment = .centerX
         status.spacing = 14
         status.translatesAutoresizingMaskIntoConstraints = false
-        for v in [icon, label, detail, spinner, action] as [NSView] {
+        for v in [icon, label, detail, spinner, buttons] as [NSView] {
             status.addArrangedSubview(v)
         }
         let content = window.contentView!
@@ -135,7 +151,9 @@ final class Chat: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigatio
         let app = menu("Qwen 35B")
         app.addItem(withTitle: "Hide Qwen 35B", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         app.addItem(withTitle: "Quit Qwen 35B", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        menu("File").addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let file = menu("File")
+        file.addItem(withTitle: "Choose Model Folder…", action: #selector(chooseFolder), keyEquivalent: "o").target = self
+        file.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         let edit = menu("Edit")
         for (name, selector, key) in [("Undo","undo:","z"),("Cut","cut:","x"),("Copy","copy:","c"),
                                      ("Paste","paste:","v"),("Select All","selectAll:","a")] {
@@ -148,6 +166,36 @@ final class Chat: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigatio
         NSApp.mainMenu = main
     }
 
+    func updatePower() {
+        guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
+              let source = IOPSGetProvidingPowerSourceType(info)?.takeUnretainedValue() else { return }
+        window.subtitle = (source as String) == kIOPSBatteryPowerValue
+            ? "On battery  ·  Chat can drain your battery quickly"
+            : "C6  ·  On this Mac"
+    }
+
+    @objc func chooseFolder() {
+        guard !quitting, !switching, window.attachedSheet == nil else { return }
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.canCreateDirectories = false
+        panel.prompt = child == nil ? "Open" : "Restart Chat"
+        panel.message = "Choose the C6 folder containing packed.json or its parent."
+            + (child == nil ? "" : " Restarting ends this chat and clears its history.")
+        panel.beginSheetModal(for: window) { [weak self] response in
+            guard let s = self, !s.quitting, response == .OK, let url = panel.url else { return }
+            s.folder = url.path
+            if s.child == nil { s.start(); return }
+            s.switching = true
+            s.clock?.invalidate()
+            s.web?.isHidden = true
+            s.show("Switching models", "Closing the previous session…", waiting: true)
+            s.disconnect()
+        }
+    }
+
     @objc func bigger() { if let w = web { w.pageZoom = min(1.75, w.pageZoom + 0.125) } }
     @objc func smaller() { if let w = web { w.pageZoom = max(0.75, w.pageZoom - 0.125) } }
     @objc func actual() { web?.pageZoom = 1 }
@@ -157,6 +205,7 @@ final class Chat: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigatio
         detail.stringValue = message
         status.isHidden = false
         action.isHidden = waiting
+        choose.isHidden = waiting
         spinner.isHidden = !waiting
         if waiting { spinner.startAnimation(nil) } else { spinner.stopAnimation(nil) }
     }
@@ -170,13 +219,12 @@ final class Chat: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigatio
         let messages: [String:(String, String)] = [
             "idle": ("Session ended", "After 20 minutes without a request, the model releases its memory. Start a new session when you’re ready."),
             "busy": ("A model is already running", "Wait for the current test or chat to finish, then try again. Only one model can run at a time."),
-            "power": ("Connect to power", "Plug in your Mac before starting the local model."),
             "memory": ("Session stopped for memory safety", "Memory pressure, swap growth or the process limit stopped this session. Close unused apps if needed and try again."),
             "drive": ("Check your storage", "Check the space on the model drive and your Mac. Keep the drive connected until you quit."),
-            "model": ("Connect your model drive", "The C6 model folder is unavailable. Reconnect its drive and make sure the model is in its original location."),
+            "model": ("Choose a C6 model", "Reconnect your drive and try again, or choose a complete C6 folder containing packed.json. You can also select its parent folder."),
             "setup": ("Check the installation", "Keep the source folder and its Python environment in place. If you moved them, rebuild the app from that folder."),
             "port": ("Local connection unavailable", "Try again to request a different local port."),
-            "failed": ("Chat couldn’t start", "Check power, available memory and the model drive. To see a detailed error, try the chat command in Terminal.")
+            "failed": ("Chat couldn’t start", "Check available memory and the model drive. To see a detailed error, try the chat command in Terminal.")
         ]
         let state = messages[reason] ?? messages["failed"]!
         action.title = reason == "idle" ? "Start New Session" : "Try Again"
@@ -199,6 +247,7 @@ final class Chat: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigatio
         let output = Pipe()
         process.executableURL = URL(fileURLWithPath: python)
         process.arguments = ["-IB", dir.appendingPathComponent("app_host.py").path]
+        if let folder = folder { process.arguments?.append(folder) }
         process.standardInput = control
         process.standardOutput = output
         process.standardError = FileHandle.nullDevice
@@ -210,12 +259,12 @@ final class Chat: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigatio
         launchTime = Date()
         published = false
         lowMemory = false
-        show("Opening Qwen 35B", "Checking power, storage and available memory…", waiting: true)
+        show("Opening Qwen 35B", "Checking the model, storage and available memory…", waiting: true)
         do { try process.run() } catch { child = nil; input = nil; ended("setup"); return }
         clock = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             guard let s = self, !s.published, !s.quitting else { return }
             let elapsed = Int(Date().timeIntervalSince(s.launchTime))
-            let tip = s.lowMemory ? "Memory is low. Loading anyway. Replies may be slower." : "Keep power and your model drive connected."
+            let tip = s.lowMemory ? "Memory is low. Loading anyway. Replies may be slower." : "Keep your model drive connected."
             s.detail.stringValue = "Loading C6 from disk  ·  \(elapsed) s\n\(tip)"
         }
         // Read only the bridge's status vocabulary. The bridge never forwards
@@ -239,7 +288,7 @@ final class Chat: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigatio
     }
 
     func receive(_ line: String) {
-        if quitting { return }
+        if quitting || switching { return }
         if line == "caution" && !published {
             lowMemory = true
             detail.stringValue = "Memory is low. Loading anyway. Replies may be slower."
@@ -290,7 +339,8 @@ final class Chat: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigatio
     }
 
     func webView(_ w: WKWebView, didFinish navigation: WKNavigation!) {
-        guard w === web, !quitting else { return }
+        guard w === web, !quitting, !switching else { return }
+        if let folder = folder { UserDefaults.standard.set(folder, forKey: folderKey) }
         status.isHidden = true
         spinner.stopAnimation(nil)
         w.isHidden = false
@@ -319,6 +369,13 @@ final class Chat: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigatio
         disconnect()
         child = nil
         if quitting { NSApp.reply(toApplicationShouldTerminate: true) }
+        else if switching {
+            switching = false
+            web?.removeFromSuperview()
+            web = nil
+            origin = nil
+            start()
+        }
         else { ended(stopReason) }
     }
 
