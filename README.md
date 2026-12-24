@@ -35,6 +35,10 @@ Turn times exclude startup. The MMLU-Pro development subset had 280 questions. O
 
 </details>
 
+## How C6 works
+
+We combined **mixed-precision quantization, SSD streaming, and intelligent expert caching** to run Qwen4-35B-A3B on memory-constrained Apple silicon. We retained 4-bit precision for routed experts and lookup tables while rebuilding eight sensitive component families at 6-bit precision from the original BF16 weights to preserve accuracy. Our custom MLX and Metal runtime streams weights from SSD on demand and caches recently used experts in unified memory.
+
 **Full technical write-up coming soon, including methodology, testing and limitations.**
 
 **[Download the Mac runtime](https://github.com/RishTheFish21/qwen35-mac/releases/tag/v0.1.0-preview.3) · [Prebuilt C6 model](https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac) · [Installation](#install)**
