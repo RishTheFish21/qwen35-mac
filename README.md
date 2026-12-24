@@ -1,26 +1,26 @@
 # Qwen4-35B-A3B C6 for Mac
 
-**[Download the Mac runtime](https://github.com/RishTheFish21/qwen35-mac/releases/tag/v0.1.0-preview.3) · [Prebuilt C6 model](https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac) · [Installation](#install)**
+[Download the Mac runtime](https://github.com/RishTheFish21/qwen35-mac/releases/tag/v0.1.0-preview.3) · [Prebuilt C6 model](https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac) · [Installation](#install)
 
-Our SSD streaming runtime ran **103.41 GiB of original Qwen4 weights** on an M5 MacBook Air. The model process peaked at **4.12 GiB**, but a 128-token reply took nearly 13 minutes.
+Our SSD streaming runtime ran 103.41 GiB of original Qwen4 weights on an M5 MacBook Air. The model process peaked at 4.12 GiB, but a 128-token reply took nearly 13 minutes.
 
-With **C6 compression**, the same prompt took **69 seconds** for 128 tokens on the same external SSD. The model process peaked at **2.61 GiB**.
+With C6 compression, the same prompt took 69 seconds for 128 tokens on the same external SSD. The model process peaked at 2.61 GiB.
 
 [![Original Qwen4 BF16 vs C6 on the same external SSD. A 128-token reply took 12 min 58 s vs 1 min 09 s. See the full comparison below.](./c6-results.png)](RESULTS.md)
 
-**Why the speed changed.** Streaming lets the Mac keep most weights on disk, but generating each token can require reading some of those weights again. C6 shrank the text weights from 103.41 GiB to **29.77 GiB**. On this prompt the runtime requested **80.4% less weight data** and decoded **14.5× faster**. C6 retained **99.3% of the original score** on our MMLU-Pro development subset.
+Streaming lets the Mac keep most weights on disk, but generating each token can require reading some of those weights again. C6 shrank the text weights from 103.41 GiB to 29.77 GiB. On this prompt the runtime requested 80.4% less weight data and decoded 14.5× faster. C6 retained 99.3% of the original score on our MMLU-Pro development subset.
 
-**For everyday chat**, we recommend **7.375 GiB of available RAM** for the small workspace. C6 reached **13.38 tokens/s** in a separate short test with expert caching and internal SSD staging. We did not run original Qwen4 with that cache.
+For everyday chat, we recommend 7.375 GiB of available RAM for the small workspace. C6 reached 13.38 tokens/s in a separate short test with expert caching and internal SSD staging. We did not run original Qwen4 with that cache.
 
 [Full benchmark results](RESULTS.md)
 
-> **Help test C6 on your Mac.** We especially need results from **16–24 GB Macs**. Every M-series Mac is welcome, with any amount of RAM. Even a run that stops for low memory helps us understand which Macs can run C6.
+> Help test C6 on your Mac. We especially need results from 16–24 GB Macs. Every M-series Mac is welcome, with any amount of RAM. Even a run that stops for low memory helps us understand which Macs can run C6.
 >
 > [Run the benchmark](CONTRIBUTING.md) · [Share a reviewed result](https://github.com/RishTheFish21/qwen35-mac/issues/new?template=mac-benchmark.md)
 
 ## How C6 works
 
-We combined **mixed-precision quantization, SSD streaming, and intelligent expert caching** to run Qwen4-35B-A3B on memory-constrained Apple silicon. We retained 4-bit precision for routed experts and lookup tables while rebuilding eight sensitive component families at 6-bit precision from the original BF16 weights to preserve accuracy. Our custom MLX and Metal runtime streams weights from SSD on demand and caches recently used experts in unified memory.
+We combined mixed-precision quantization, SSD streaming, and intelligent expert caching to run Qwen4-35B-A3B on memory-constrained Apple silicon. We retained 4-bit precision for routed experts and lookup tables while rebuilding eight sensitive component families at 6-bit precision from the original BF16 weights to preserve accuracy. Our custom MLX and Metal runtime streams weights from SSD on demand and caches recently used experts in unified memory.
 
 <details>
 <summary>Original Qwen4 vs C6 — measurements and test conditions</summary>
@@ -35,36 +35,36 @@ We combined **mixed-precision quantization, SSD streaming, and intelligent exper
 | Total reply time | 778.49 s | 68.62 s |
 | MMLU-Pro subset accuracy | 50.36% | 50.00% |
 
-**External SSD comparison.** We timed one reply per model after startup with 512 input tokens, 128 output tokens and no retained experts. The outputs differed. The BF16 runner streamed its output projection and ran extra checks. C6 kept its smaller output projection in memory and used different kernels. The speedup describes these two implementations on one prompt.
+*External SSD comparison.* We timed one reply per model after startup with 512 input tokens, 128 output tokens and no retained experts. The outputs differed. The BF16 runner streamed its output projection and ran extra checks. C6 kept its smaller output projection in memory and used different kernels. The speedup describes these two implementations on one prompt.
 
-**Shorter prompt.** With 64 input and 16 output tokens, reply time fell from 152.06 s to 19.25 s and decode speed rose from 0.158 tokens/s to 2.159 tokens/s. Peak process memory fell from 4.04 GiB to 2.33 GiB, a 42.4% reduction.
+*Shorter prompt.* With 64 input and 16 output tokens, reply time fell from 152.06 s to 19.25 s and decode speed rose from 0.158 tokens/s to 2.159 tokens/s. Peak process memory fell from 4.04 GiB to 2.33 GiB, a 42.4% reduction.
 
-**Memory and reads.** Both sessions completed with normal memory pressure and no additional swap. The peaks cover each worker’s full session, including verification. The sessions differed in length. A process footprint excludes some system costs such as the OS file cache and cannot establish the minimum RAM needed. Logical reads count weight bytes the runtime requested, including repeat reads that the file cache could serve.
+*Memory and reads.* Both sessions completed with normal memory pressure and no additional swap. The peaks cover each worker’s full session, including verification. The sessions differed in length. A process footprint excludes some system costs such as the OS file cache and cannot establish the minimum RAM needed. Logical reads count weight bytes the runtime requested, including repeat reads that the file cache could serve.
 
-**Cached C6 performance.** The short test used three replies with the expert weights staged on the internal SSD and eight experts cached per layer in unified memory. After loading, median decode speed was **13.38 tokens/s** and median time to first text was **2.79 seconds**. In a separate 30-minute session during file transfers, the median was **5.65 tokens/s** across 22 comparable replies. Both tests used 512 input and 128 output tokens. The longer session missed the zero-growth target for system swap by 5.625 MiB.
+*Cached C6 performance.* The short test used three replies with the expert weights staged on the internal SSD and eight experts cached per layer in unified memory. After loading, median decode speed was 13.38 tokens/s and median time to first text was 2.79 seconds. In a separate 30-minute session during file transfers, the median was 5.65 tokens/s across 22 comparable replies. Both tests used 512 input and 128 output tokens. The longer session missed the zero-growth target for system swap by 5.625 MiB.
 
-**Interactive chat.** The C6 process peaked at **3.25 GiB** across four completed chat sessions. macOS and its file cache use additional memory. Two other sessions stopped under memory pressure.
+*Interactive chat.* The C6 process peaked at 3.25 GiB across four completed chat sessions. macOS and its file cache use additional memory. Two other sessions stopped under memory pressure.
 
-**Accuracy.** On 280 previously reviewed MMLU-Pro questions, original Qwen answered 141 correctly and C6 answered 140 correctly. They chose different answers on 98 questions. C6 scored 0.36 percentage points below the original, with a paired 95% interval from −5.00 to +4.29 points. The score ratio measures performance on this subset only. Long-form reasoning and coding remain open questions.
+*Accuracy.* On 280 previously reviewed MMLU-Pro questions, original Qwen answered 141 correctly and C6 answered 140 correctly. They chose different answers on 98 questions. C6 scored 0.36 percentage points below the original, with a paired 95% interval from −5.00 to +4.29 points. The score ratio measures performance on this subset only. Long-form reasoning and coding remain open questions.
 
 </details>
 
 A full technical write-up covering the methods, testing and limitations is coming soon.
 
-Allow **36 GiB of free disk space**. The installer downloads the finished text model. Use it from Terminal, Python, HTTP, browser chat or the optional Mac app.
+Allow 36 GiB of free disk space. The installer downloads the finished text model. Use it from Terminal, Python, HTTP, browser chat or the optional Mac app.
 
 [RAM requirements](#ram-requirements) · [Context](#why-chat-uses-16k-context) · [Local API](#use-c6-without-the-app) · [Mac app](#mac-app) · [Browser chat](#chat) · [Original Qwen vs C6](RESULTS.md) · [Contribute a test](CONTRIBUTING.md) · [Model sources](NOTICE)
 
 ## RAM requirements
 
-We measured C6 on one **24 GB M5 MacBook Air**. Streaming lets the model read selected weights from SSD as it goes, so the full **29.77 GiB** of text weights can stay on disk. The recommendations below refer to memory available when you launch chat. Your Mac’s installed RAM can be higher or lower than the examples shown.
+We measured C6 on one 24 GB M5 MacBook Air. Streaming lets the model read selected weights from SSD as it goes, so the full 29.77 GiB of text weights can stay on disk. The recommendations below refer to memory available when you launch chat. Your Mac’s installed RAM can be higher or lower than the examples shown.
 
 | Mac | Where to start | Recommended available RAM |
 | --- | --- | ---: |
 | 16 GB · awaiting hardware tests | Small workspace, `--workspace small` | 7.375 GiB |
 | 24 GB · one Mac tested | Automatic selection, standard workspace when possible | 8.125 GiB standard or 7.375 GiB small |
 
-**Below 7.375 GiB, chat warns and still tries to start.** Automatic mode selects the small workspace below 8.125 GiB. Both workspaces keep the same model and **16,384-token chat window**. Small processes shorter sections of the prompt at once.
+Below 7.375 GiB, chat warns and still tries to start. Automatic mode selects the small workspace below 8.125 GiB. Both workspaces keep the same model and 16,384-token chat window. Small processes shorter sections of the prompt at once.
 
 Available RAM means free plus file-backed memory reported by macOS. In one short check, C6 started with 6.73 GiB available on the 24 GB Mac, answered two messages correctly and exited without increased swap. That observation does not establish a minimum.
 
@@ -72,15 +72,15 @@ The Mac app, browser chat and local API show a warning without waiting for confi
 
 ## Why chat uses 16K context
 
-C6 keeps Qwen’s original **1,048,576-position configuration**. The [Mac decoder](kit/nanoquant-mlx/nanoquant_mlx/qwen4_chat.py) limits each chat to **16,384 tokens total**, including history, reasoning and replies. At the model’s full length, the current attention cache would need **20 GiB** for keys and values alone. [See the cache calculation](RESULTS.md#memory-and-context).
+C6 keeps Qwen’s original 1,048,576-position configuration. The [Mac decoder](kit/nanoquant-mlx/nanoquant_mlx/qwen4_chat.py) limits each chat to 16,384 tokens total, including history, reasoning and replies. At the model’s full length, the current attention cache would need 20 GiB for keys and values alone. [See the cache calculation](RESULTS.md#memory-and-context).
 
-**Automatic context compaction is a future option.** It would summarize older turns locally to make room for more conversation. For now, start a new chat and carry over the details you need when the window fills.
+Automatic context compaction is a future option. It would summarize older turns locally to make room for more conversation. For now, start a new chat and carry over the details you need when the window fills.
 
 ## Before downloading
 
-- Use a native Apple silicon terminal, macOS, **Python 3.12 arm64** with pip. The Mac app works on battery. Plug in for Terminal chat, the local server and benchmarks. Check with `python3.12 -c "import platform; print(platform.machine())"`. Expect `arm64`. The install uses pinned binary wheels. If pip reports no compatible distribution, check the Python version, chip and macOS version.
-- The default build, **C6**, uses public four-bit expert banks and a four-bit lookup. It rebuilds eight other projection families with six-bit weights from original BF16 values. All inference is local. The archive contains **no model weights**.
-- The [prebuilt package](https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac) includes **29.8 GiB** of model files. Keep the model on a fast SSD. The installer checks for enough room to finish plus a 4 GiB reserve. You can disconnect from the internet after setup and download. Keep the model drive connected during use.
+- Use a native Apple silicon terminal, macOS, Python 3.12 arm64 with pip. The Mac app works on battery. Plug in for Terminal chat, the local server and benchmarks. Check with `python3.12 -c "import platform; print(platform.machine())"`. Expect `arm64`. The install uses pinned binary wheels. If pip reports no compatible distribution, check the Python version, chip and macOS version.
+- The default build, C6, uses public four-bit expert banks and a four-bit lookup. It rebuilds eight other projection families with six-bit weights from original BF16 values. All inference is local. The archive contains no model weights.
+- The [prebuilt package](https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac) includes 29.8 GiB of model files. Keep the model on a fast SSD. The installer checks for enough room to finish plus a 4 GiB reserve. You can disconnect from the internet after setup and download. Keep the model drive connected during use.
 - The faster staged mode can temporarily copy 16.875 GiB from an external model drive to the Mac. It requires another 64 GiB to remain free internally. If staging is unavailable, use in-place reads with no such copy. They can be considerably slower.
 
 ## Install
@@ -93,14 +93,14 @@ shasum -a 256 -c SHA256SUMS
 ./qwen-mac setup
 ```
 
-Choose a data folder **outside** this source tree. On an external SSD, create the folder in Finder on the mounted drive and drag it into Terminal to get its absolute path. For storage in your home directory you can use
+Choose a data folder outside this source tree. On an external SSD, create the folder in Finder on the mounted drive and drag it into Terminal to get its absolute path. For storage in your home directory you can use
 
 ```sh
 BASE="$HOME/QwenMacModels"
 mkdir -p "$BASE"
 ```
 
-Read the [model and dependency notices](NOTICE). Download **only the finished C6 files** and check whether the model fits. This works without a Hugging Face account. The download is pinned to [this exact model revision](https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac/tree/5126d6b880c724564fc5375ea3a14b0acc0f7392/c6) and checks every file against a SHA-256 digest from the source kit.
+Read the [model and dependency notices](NOTICE). Download only the finished C6 files and check whether the model fits. This works without a Hugging Face account. The download is pinned to [this exact model revision](https://huggingface.co/RishTheFish/Qwen4-35B-A3B-C6-Mac/tree/5126d6b880c724564fc5375ea3a14b0acc0f7392/c6) and checks every file against a SHA-256 digest from the source kit.
 
 ```sh
 ./qwen-mac prebuilt "$BASE"
@@ -113,7 +113,7 @@ Now choose [a terminal or your own program](#use-c6-without-the-app), [the Mac a
 
 ## Use C6 without the app
 
-The installer puts a **standalone C6 model folder** at `$BASE/c6`. It contains the text weights, tokenizer, configuration and the manifest that identifies this exact conversion. The model uses this project's packed format and SSD-aware MLX decoder. It needs the included runtime. It isn't a GGUF or a standard Transformers or MLX checkpoint.
+The installer puts a standalone C6 model folder at `$BASE/c6`. It contains the text weights, tokenizer, configuration and the manifest that identifies this exact conversion. The model uses this project's packed format and SSD-aware MLX decoder. It needs the included runtime. It isn't a GGUF or a standard Transformers or MLX checkpoint.
 
 ### Terminal
 
@@ -124,7 +124,7 @@ After [installing](#install), start the server in a terminal in the release fold
 ./qwen-mac serve "$BASE" --port 8941
 ```
 
-Wait for the local URL. In a **second terminal** in the release folder, try either of these commands.
+Wait for the local URL. In a second terminal in the release folder, try either of these commands.
 
 ```sh
 ./qwen-mac ask --port 8941 "What is 17 + 25? Reply with the number only."
@@ -161,7 +161,7 @@ curl --noproxy '*' -fsS http://127.0.0.1:8941/v1/chat/completions \
   -d '{"messages":[{"role":"user","content":"What is 17 + 25? Reply with the number only."}],"max_tokens":32,"thinking_tokens":0,"temperature":0}'
 ```
 
-The service implements a **text-only subset of Chat Completions**. Use an optional system message, then alternate user and assistant text, ending with a user message. It accepts `stream: true` for server-sent events, `max_tokens` or `max_completion_tokens`, and temperature zero. Set `thinking_tokens` to zero for a direct answer. Omitting that field on the HTTP API uses the server's reasoning setting. Read the current token limits from `/v1/models`. When a session starts below its memory recommendation, the model entry includes a `memory_warning` string.
+The service implements a text-only subset of Chat Completions. Use an optional system message, then alternate user and assistant text, ending with a user message. It accepts `stream: true` for server-sent events, `max_tokens` or `max_completion_tokens`, and temperature zero. Set `thinking_tokens` to zero for a direct answer. Omitting that field on the HTTP API uses the server's reasoning setting. Read the current token limits from `/v1/models`. When a session starts below its memory recommendation, the model entry includes a `memory_warning` string.
 
 Tools, image inputs, sampling, embeddings and the Responses API are outside this interface. Clients that automatically send extra options can receive a 400 error. Only one request runs at a time. Keep JSON requests under 256 KiB and the full conversation and output within 16,384 tokens.
 
@@ -169,7 +169,7 @@ Use the literal address `127.0.0.1`. The service accepts local requests without 
 
 ## Mac app
 
-Once C6 is installed, you can build a double-clickable **Qwen 35B.app** with macOS 14 or later and Apple’s Command Line Tools or Xcode. This step is optional. You can use [browser chat](#chat) without the Swift compiler.
+Once C6 is installed, you can build a double-clickable Qwen 35B.app with macOS 14 or later and Apple’s Command Line Tools or Xcode. This step is optional. You can use [browser chat](#chat) without the Swift compiler.
 
 ```sh
 python3.12 -IB make_app.py "$BASE"
@@ -178,7 +178,7 @@ open "Qwen 35B.app"
 
 The app starts C6 with the small 16K workspace in a private WebKit window. It runs the same guarded local service as browser chat. Keep the model drive connected. On battery, the title bar warns about faster battery drain. Unplugging power won’t stop the session. Quit with Command-Q to release the model. The service also shuts down after 20 idle minutes. Copy anything you want to keep before quitting or leaving it idle.
 
-If you move C6 or your SSD is disconnected, click **Choose Model Folder…** or press **Command-O**. Select the folder containing `packed.json` or its parent containing `c6`. The app remembers the location after chat opens successfully. Selecting a new folder during chat ends that session. To keep the existing chat, cancel the picker.
+If you move C6 or your SSD is disconnected, click Choose Model Folder… or press Command-O. Select the folder containing `packed.json` or its parent containing `c6`. The app remembers the location after chat opens successfully. Selecting a new folder during chat ends that session. To keep the existing chat, cancel the picker.
 
 You can move the app to Applications. Keep the source folder and Python environment in their original locations. If you extracted the runtime inside the model folder, choose an app output path outside that folder with `--out "$HOME/Qwen 35B.app"`. The app is signed locally and contains your installation paths. Share the source ZIP instead of your personal app. To rebuild without replacing an existing app, use `--out "Qwen 35B New.app"`.
 
@@ -201,7 +201,7 @@ Quit the Mac app before opening a browser session. Use `--no-open` for a termina
 
 ## Build C6 locally
 
-The optional conversion path produces the same C6 files. It needs about **85 GiB free** for the inputs, conversion reserve, scratch and output. Pick a fresh data folder. The command below downloads about 34.34 GiB of model inputs, including seven four-bit shards, four supporting files and 299 verified ranges of Qwen's original BF16 weights. It then builds C6 locally.
+The optional conversion path produces the same C6 files. It needs about 85 GiB free for the inputs, conversion reserve, scratch and output. Pick a fresh data folder. The command below downloads about 34.34 GiB of model inputs, including seven four-bit shards, four supporting files and 299 verified ranges of Qwen's original BF16 weights. It then builds C6 locally.
 
 ```sh
 ./qwen-mac get "$BASE"
