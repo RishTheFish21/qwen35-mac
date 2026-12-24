@@ -1,12 +1,13 @@
 ---
 name: Mac benchmark
-about: Share a reviewed local Qwen test, including an unsuccessful launch
+about: All M-series Macs welcome, especially those with 16–24 GB of RAM
 title: "[Mac test] "
 ---
 
 ## Test details
 
 - Release tag or commit
+- Chip and installed RAM if no JSON report was produced
 - First test on this machine or repeat
 - Any change in workload, power or drive during the test
 

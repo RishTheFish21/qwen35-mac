@@ -12,7 +12,11 @@ With **C6 compression**, the same prompt took **69 seconds** for 128 tokens on t
 
 **For everyday chat**, we recommend **7.375 GiB of available RAM** for the small workspace. C6 reached **13.38 tokens/s** in a separate short test with expert caching and internal SSD staging. We did not run original Qwen4 with that cache.
 
-[Full results](RESULTS.md) · [Contribute a Mac benchmark](CONTRIBUTING.md)
+[Full benchmark results](RESULTS.md)
+
+> **Help test C6 on your Mac.** We especially need results from **16–24 GB Macs**. Every M-series Mac is welcome, with any amount of RAM. Even a run that stops for low memory helps us understand which Macs can run C6.
+>
+> [Run the benchmark](CONTRIBUTING.md) · [Share a reviewed result](https://github.com/RishTheFish21/qwen35-mac/issues/new?template=mac-benchmark.md)
 
 ## How C6 works
 
@@ -53,7 +57,7 @@ Allow **36 GiB of free disk space**. The installer downloads the finished text m
 
 ## RAM requirements
 
-**Tested on a 24 GB M5 MacBook Air.** A 16 GB Apple silicon Mac is an experimental target. We still need [results from a physical 16 GB Mac](CONTRIBUTING.md). The model can run with less unified memory than its **29.77 GiB** of text weights because it reads selected weights from SSD as it goes.
+We measured C6 on one **24 GB M5 MacBook Air**. Streaming lets the model read selected weights from SSD as it goes, so the full **29.77 GiB** of text weights can stay on disk. The recommendations below refer to memory available when you launch chat. Your Mac’s installed RAM can be higher or lower than the examples shown.
 
 | Mac | Where to start | Recommended available RAM |
 | --- | --- | ---: |

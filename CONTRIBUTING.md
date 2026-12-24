@@ -1,6 +1,8 @@
 # Contributing a Mac result
 
-We need to know which Macs can complete a whole session with Qwen4-35B-A3B, how quickly answers appear and how often memory pressure interrupts a run. Results from 16 GB machines are especially useful. Please include failures. A benchmark on a second Mac tells us more than many repetitions on the same one.
+**We especially need benchmarks from Macs with 16–24 GB of unified memory.** We welcome every M-series Mac, including models with 8 GB, 32 GB or more. One standard run on your Mac helps us compare response speed, memory use and reliability across chips and RAM sizes.
+
+If C6 cannot start or the benchmark stops early, please [share what happened](#4-submit-if-you-want-to). Those results help us identify where memory becomes a limit.
 
 **Opt in by running `./contribute` yourself.** It runs built-in questions in a separate process and saves one local JSON file. It never watches normal chat, reads your projects, uploads a report or runs in the background after the command exits. There is no telemetry service or account setup.
 
